@@ -490,12 +490,20 @@
   padding: 0.75rem 0.5rem;
   border-radius: var(--ds-radius-sm);
   border: 1px solid var(--ds-color-border);
-  cursor: pointer;
   transition: border-color 0.15s;
 }
 
-.ds-motion-cell:hover {
+button.ds-motion-cell {
+  cursor: pointer;
+}
+
+button.ds-motion-cell:hover {
   border-color: var(--ds-color-border-strong);
+}
+
+button.ds-motion-cell:focus-visible {
+  outline: 2px solid var(--ds-color-glow);
+  outline-offset: 2px;
 }
 
 .ds-motion-label {
@@ -507,6 +515,8 @@
 }
 
 .ds-motion-preview {
+  position: relative;
+  width: 100%;
   height: 2rem;
   display: flex;
   align-items: center;
@@ -518,6 +528,22 @@
   height: 1.25rem;
   border-radius: var(--ds-radius-sm);
   background: var(--ds-color-glow);
+  animation-duration: 0.4s;
+  animation-timing-function: ease-out;
+  animation-fill-mode: both;
+}
+
+[data-motion="ds-modal-enter"] .ds-motion-block {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-motion-block {
+    animation-duration: 0s;
+  }
 }
 
 .ds-motion-replay {

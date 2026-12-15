@@ -32,20 +32,6 @@ function WorkspaceExample() {
           <div className="landing-example-tags"><span className="tag-chip">home</span><span className="tag-chip">weekend</span></div>
         </article>
       </div>
-      <ul className="landing-features" aria-label="Workspace features">
-        <li>
-          <PenLine size={16} aria-hidden="true" />
-          <div><strong>Capture</strong><span>Notes, links, lists</span></div>
-        </li>
-        <li>
-          <Tags size={16} aria-hidden="true" />
-          <div><strong>Organize</strong><span>Tags and pins</span></div>
-        </li>
-        <li>
-          <Search size={16} aria-hidden="true" />
-          <div><strong>Revisit</strong><span>Search your ideas</span></div>
-        </li>
-      </ul>
     </section>
   );
 }
@@ -84,6 +70,20 @@ export default function Landing() {
           <WorkspaceExample />
         </section>
 
+        <ul className="landing-features" aria-label="Workspace features">
+          <li>
+            <PenLine size={16} aria-hidden="true" />
+            <div><strong>Capture</strong><span>Notes, links, checklists</span></div>
+          </li>
+          <li>
+            <Tags size={16} aria-hidden="true" />
+            <div><strong>Organize</strong><span>Tags and pins</span></div>
+          </li>
+          <li>
+            <Search size={16} aria-hidden="true" />
+            <div><strong>Revisit</strong><span>Search your ideas</span></div>
+          </li>
+        </ul>
       </main>
 
       <footer className="landing-footer landing-container">

@@ -23,20 +23,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Loader } from '@/components/ui/loader';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { useToast } from '@/context/toast-context';
 import { cn } from '@/lib/utils';
 
 const VIEW_KEY = 'planme-view';
 const SORT_KEY = 'planme-sort';
-
-function StatusBadge({ status }) {
-  return (
-    <span className="status-badge" data-status={status}>
-      <span className="status-badge-dot" />
-      {status}
-    </span>
-  );
-}
 
 function SortableIdeaRow({ idea, index, sortBy, filterTag, setFilterTag, onDelete, onArchive, onRestore, onPin }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: idea._id });

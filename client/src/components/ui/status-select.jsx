@@ -12,6 +12,7 @@ export function StatusSelect({ value, onChange, disabled }) {
           key={opt.value}
           type="button"
           disabled={disabled}
+          aria-pressed={value === opt.value}
           onClick={() => onChange(opt.value)}
           className={cn('status-select-btn', value === opt.value && 'is-active')}
         >

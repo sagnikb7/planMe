@@ -7,20 +7,12 @@ import api from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Loader } from '@/components/ui/loader';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { useToast } from '@/context/toast-context';
 
 function wordCount(html) {
   if (!html) return 0;
   return (html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().match(/\S+/g) || []).length;
-}
-
-function StatusBadge({ status }) {
-  return (
-    <span className="status-badge" data-status={status}>
-      <span className="status-badge-dot" />
-      {status}
-    </span>
-  );
 }
 
 export default function ViewIdea() {

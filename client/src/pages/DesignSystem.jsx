@@ -1,17 +1,23 @@
 import './DesignSystem.css';
 import { useState } from 'react';
-import { Sparkles, Lightbulb, Zap, Flame, Check, Layers, Type, Palette, MousePointer2, LayoutGrid, Box } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowLeft, Sparkles, Lightbulb, Zap, Flame, Check, Layers, Type, Palette, MousePointer2, LayoutGrid, Box } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { PasswordField } from '@/components/ui/password-field';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Loader } from '@/components/ui/loader';
-import { TagInput } from '@/components/ui/tag-input';
+import { RichEditor } from '@/components/ui/rich-editor';
+import { TagPicker } from '@/components/ui/tag-picker';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { StatusSelect } from '@/components/ui/status-select';
-import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Logo } from '@/components/Logo';
 import { useToast } from '@/context/toast-context';
+import { IDEA_STATUSES } from '@/lib/constants';
+
+const EXAMPLE_TAGS = ['design', 'ember', 'reading', 'weekend'];
 
 const COLORS = [
   { token: '--ds-color-bg', label: 'bg' },
@@ -88,7 +94,7 @@ export default function DesignSystem() {
   const toast = useToast();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [tags, setTags] = useState(['design', 'ember']);
-  const [status, setStatus] = useState('active');
+  const [status, setStatus] = useState(IDEA_STATUSES[0]);
 
   return (
     <div className="ds-showcase">
@@ -101,7 +107,9 @@ export default function DesignSystem() {
       {/* ─── Hero ─────────────────────────────────────────── */}
       <header className="ds-hero">
         <div className="ds-hero-glow" aria-hidden="true" />
-        <Logo className="text-xl ds-hero-logo" />
+        <Link to="/" aria-label="planMe home" className="ds-hero-logo">
+          <Logo className="text-xl" />
+        </Link>
         <h1 className="ds-hero-title">
           <span className="ds-hero-ember">Ember</span>
           <br />
@@ -199,7 +207,7 @@ export default function DesignSystem() {
               </div>
               <div className="surface-panel ds-surface-item">
                 <span className="ds-surface-name">.surface-panel</span>
-                <span className="ds-surface-desc">Same treatment, 12px radius. Used for auth pages and larger shells.</span>
+                <span className="ds-surface-desc">Same treatment, 12px radius. Used for the workspace quick-capture panel.</span>
               </div>
               <div className="surface-glass ds-surface-item">
                 <span className="ds-surface-name">.surface-glass</span>
@@ -233,7 +241,7 @@ export default function DesignSystem() {
                     <Button size="sm">Small</Button>
                     <Button size="default">Default</Button>
                     <Button size="lg">Large</Button>
-                    <Button size="icon"><Sparkles className="h-4 w-4" /></Button>
+                    <Button size="icon" aria-label="Sparkles"><Sparkles className="h-4 w-4" /></Button>
                   </div>
                 </div>
                 <div className="ds-component-row">
@@ -265,27 +273,31 @@ export default function DesignSystem() {
               <h3 className="ds-subsection-label">Inputs</h3>
               <div className="surface-card p-5 space-y-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-[var(--ds-color-text-muted)]">Text</label>
-                  <Input placeholder="Type something..." />
+                  <label htmlFor="demo-text" className="text-xs font-medium text-[var(--ds-color-text-muted)]">Text</label>
+                  <Input id="demo-text" placeholder="Type something..." />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-[var(--ds-color-text-muted)]">Password</label>
-                  <PasswordField placeholder="Enter password..." />
+                  <label htmlFor="demo-password" className="text-xs font-medium text-[var(--ds-color-text-muted)]">Password</label>
+                  <PasswordField id="demo-password" placeholder="Enter password..." />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-[var(--ds-color-text-muted)]">Textarea</label>
-                  <Textarea placeholder="Describe your idea..." className="min-h-[72px]" />
+                  <label htmlFor="demo-textarea" className="text-xs font-medium text-[var(--ds-color-text-muted)]">Textarea</label>
+                  <Textarea id="demo-textarea" placeholder="Describe your idea..." className="min-h-[72px]" />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-[var(--ds-color-text-muted)]">Tags</label>
-                  <TagInput value={tags} onChange={setTags} placeholder="Add a tag..." />
+                  <label htmlFor="demo-tags" className="text-xs font-medium text-[var(--ds-color-text-muted)]">Tags</label>
+                  <TagPicker inputId="demo-tags" value={tags} onChange={setTags} workspaceTags={EXAMPLE_TAGS} />
                 </div>
-                <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-[var(--ds-color-text-muted)]">Status</label>
+                <div className="space-y-1.5" role="group" aria-labelledby="demo-status-label">
+                  <span id="demo-status-label" className="text-xs font-medium text-[var(--ds-color-text-muted)]">Status</span>
                   <StatusSelect value={status} onChange={setStatus} />
                 </div>
               </div>
             </div>
+          </div>
+          <div className="ds-component-block mt-6">
+            <h3 id="demo-editor-label" className="ds-subsection-label">Rich text editor</h3>
+            <RichEditor labelledBy="demo-editor-label" content="<p>Try formatting this note or adding a checklist.</p>" />
           </div>
         </Section>
 
@@ -317,14 +329,7 @@ export default function DesignSystem() {
                   <span className="tag-chip">ember</span>
                 </div>
                 <div className="flex gap-4">
-                  <div className="status-badge" data-status="active">
-                    <span className="status-badge-dot bg-[var(--ds-color-success)]" />
-                    Active
-                  </div>
-                  <div className="status-badge" data-status="archived">
-                    <span className="status-badge-dot" />
-                    Archived
-                  </div>
+                  {IDEA_STATUSES.map((ideaStatus) => <StatusBadge key={ideaStatus} status={ideaStatus} />)}
                 </div>
               </CardContent>
             </Card>
@@ -351,17 +356,15 @@ export default function DesignSystem() {
             <div className="ds-component-block">
               <h3 className="ds-subsection-label">Dialog & Loader</h3>
               <div className="space-y-4">
-                <Button variant="outline" onClick={() => setDialogOpen(true)}>Open dialog</Button>
-                <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-                  <DialogContent>
-                    <DialogTitle>Delete this idea?</DialogTitle>
-                    <DialogDescription>This action cannot be undone. The idea will be permanently removed.</DialogDescription>
-                    <DialogFooter>
-                      <Button variant="ghost" onClick={() => setDialogOpen(false)}>Cancel</Button>
-                      <Button variant="destructive" onClick={() => setDialogOpen(false)}>Delete</Button>
-                    </DialogFooter>
-                  </DialogContent>
-                </Dialog>
+                <Button variant="outline" onClick={() => setDialogOpen(true)}>Open confirmation demo</Button>
+                <ConfirmDialog
+                  open={dialogOpen}
+                  onOpenChange={setDialogOpen}
+                  title="Delete this idea?"
+                  description="This is a preview. Your ideas are unaffected."
+                  confirmLabel="Delete"
+                  onConfirm={() => setDialogOpen(false)}
+                />
                 <div className="surface-card p-4">
                   <div className="flex flex-wrap items-center gap-5">
                     <div className="flex items-center gap-2 text-[var(--ds-color-text)]"><Loader /> <span className="text-xs">Default</span></div>
@@ -454,6 +457,9 @@ export default function DesignSystem() {
 
       <footer className="ds-footer">
         <Logo className="text-sm mb-2" />
+        <Button asChild variant="link" size="sm">
+          <Link to="/"><ArrowLeft size={14} aria-hidden="true" /> Back to homepage</Link>
+        </Button>
         <p className="text-xs text-[var(--ds-color-text-soft)]">
           Ember Design System v1.0 — built for planMe
         </p>
@@ -465,12 +471,12 @@ export default function DesignSystem() {
 function MotionDemo({ name, label }) {
   const [key, setKey] = useState(0);
   return (
-    <div className="ds-motion-cell" onClick={() => setKey((k) => k + 1)}>
+    <button type="button" className="ds-motion-cell" data-motion={name} onClick={() => setKey((k) => k + 1)}>
       <span className="ds-motion-label">{label}</span>
-      <div className="ds-motion-preview">
-        <div key={key} className="ds-motion-block" style={{ animation: `${name} 0.4s ease-out both` }} />
-      </div>
-      <span className="ds-motion-replay">click to replay</span>
-    </div>
+      <span className="ds-motion-preview" aria-hidden="true">
+        <span key={key} className="ds-motion-block" style={{ animationName: name }} />
+      </span>
+      <span className="ds-motion-replay">Replay</span>
+    </button>
   );
 }

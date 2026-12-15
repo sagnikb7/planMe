@@ -10,7 +10,7 @@ function isValidTag(tag) {
   return tag.length >= TAG_MIN_LENGTH && tag.length <= TAG_MAX_LENGTH && TAG_PATTERN.test(tag);
 }
 
-export function TagPicker({ value = [], onChange, workspaceTags = [], disabled }) {
+export function TagPicker({ value = [], onChange, workspaceTags = [], disabled, inputId }) {
   const [input, setInput] = useState('');
   const inputRef = useRef(null);
 
@@ -98,6 +98,7 @@ export function TagPicker({ value = [], onChange, workspaceTags = [], disabled }
 
       {!disabled && !atIdeaLimit && (
         <input
+          id={inputId}
           ref={inputRef}
           className="tag-picker-create-input"
           style={{ width: '100%' }}

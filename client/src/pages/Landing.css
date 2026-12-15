@@ -9,7 +9,8 @@
 .landing-root > main {
   flex: 1;
   display: grid;
-  align-items: center;
+  align-content: center;
+  padding-bottom: clamp(1rem, 3vh, 2rem);
 }
 
 .landing-container {
@@ -62,7 +63,7 @@
   display: grid;
   align-items: center;
   gap: clamp(1.75rem, 4vw, 4rem);
-  padding-block: clamp(1.5rem, 4vw, 3rem);
+  padding-block: clamp(1.5rem, 4vw, 3rem) 1.5rem;
 }
 
 .landing-hero {
@@ -243,11 +244,11 @@
 .landing-features {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.625rem;
+  gap: clamp(0.625rem, 2vw, 1.5rem);
   margin: 0;
-  padding: 0.875rem clamp(0.75rem, 2vw, 1.5rem);
-  border-top: 1px solid var(--ds-color-border);
-  background: var(--ds-color-bg-elevated);
+  padding: 0.875rem clamp(0.75rem, 2vw, 1.25rem);
+  background: var(--ds-color-surface);
+  border-radius: var(--ds-radius-md);
   list-style: none;
 }
 

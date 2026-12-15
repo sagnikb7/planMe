@@ -262,7 +262,7 @@
 }
 
 /* ─── Tag chip ───────────────────────────────────────────────── */
-/* Used in tag-input, tag-picker, MyIdeas, ViewIdea, Settings     */
+/* Used in tag-picker, MyIdeas, ViewIdea, Settings                */
 
 .tag-chip {
   display: inline-flex;

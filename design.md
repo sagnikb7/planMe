@@ -1,6 +1,6 @@
 # Ember design system
 
-Ember uses Geist in the workspace, neutral surfaces, and one amber accent. The public landing headline uses Georgia. Let spacing, type, and surface changes establish hierarchy. Reserve amber for creative actions, selected icons, focus, tags, and meaningful status.
+Ember uses Geist for the public landing headline and the workspace, with neutral surfaces and an amber accent. Let spacing, type, and surface changes establish hierarchy. Reserve amber for creative actions, selected icons, focus, tags, and meaningful status.
 
 ## Sources
 

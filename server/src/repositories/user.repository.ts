@@ -1,6 +1,6 @@
 import { UserModel, IUser } from '../models/user.model';
 
-export class UserRepository {
+class UserRepository {
   async findByEmail(email: string): Promise<IUser | null> {
     return UserModel.findOne({ email: email.toLowerCase() }).lean() as Promise<IUser | null>;
   }

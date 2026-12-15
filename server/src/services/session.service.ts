@@ -3,7 +3,7 @@ import { userSessionRepository } from '../repositories/user-session.repository';
 import type { IUserSession } from '../models/user-session.model';
 import { lookupLocation } from '../utils/geo';
 
-export interface SessionInfo {
+interface SessionInfo {
   id: string;
   ip: string;
   device: string;
@@ -23,7 +23,7 @@ function toSessionInfo(doc: IUserSession, currentSessionId: string | undefined):
   };
 }
 
-export class SessionService {
+class SessionService {
   async createSession(data: {
     userId: Types.ObjectId;
     sessionId: string;

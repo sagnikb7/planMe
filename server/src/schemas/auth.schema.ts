@@ -25,8 +25,8 @@ export const changePasswordSchema = z.object({
   newPassword: z.string().refine(isStrongPassword, passwordPolicyMessage),
 });
 
-export type RegisterInput = z.infer<typeof registerSchema>;
-export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
-export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
-export type UpdateNameInput = z.infer<typeof updateNameSchema>;
-export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
+type RegisterInput = z.infer<typeof registerSchema>;
+type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
+type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
+type UpdateNameInput = z.infer<typeof updateNameSchema>;
+type ChangePasswordInput = z.infer<typeof changePasswordSchema>;

@@ -1,7 +1,13 @@
 .landing-root {
   min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
   background: var(--ds-color-bg);
   color: var(--ds-color-text);
+}
+
+.landing-root > main {
+  flex: 1;
 }
 
 .landing-container {
@@ -235,38 +241,46 @@
 }
 
 .landing-details {
-  padding-block: clamp(1.5rem, 3vw, 2.5rem);
+  padding-block: 0.5rem 1rem;
 }
 
 .landing-details-grid {
   display: grid;
-  gap: 1.75rem;
+  width: min(100%, 58rem);
+  margin-inline: auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 3vw, 2.5rem);
 }
 
 .landing-details-grid article {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
   min-width: 0;
 }
 
 .landing-details-grid article > svg {
-  margin-bottom: 0.65rem;
+  flex: none;
+  margin-top: 0.15rem;
   color: var(--ds-color-glow);
 }
 
 .landing-details-grid h3 {
-  margin: 0 0 0.25rem;
+  margin: 0 0 0.2rem;
   font-weight: 600;
 }
 
 .landing-details-grid p {
-  max-width: 42ch;
+  margin: 0;
   color: var(--ds-color-text-muted);
-  font-size: 0.9375rem;
-  line-height: 1.6;
+  font-size: 0.875rem;
+  line-height: 1.45;
 }
 
 .landing-footer {
   flex-wrap: wrap;
   align-items: center;
+  margin-top: 1.5rem;
   color: var(--ds-color-text-muted);
   font-size: 0.8125rem;
 }
@@ -292,18 +306,11 @@
   align-items: center;
 }
 
-@media (min-width: 42rem) {
-  .landing-details-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
 @media (min-width: 62rem) {
   .landing-intro {
-    min-height: min(42rem, 40svh);
     grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.2fr);
     gap: clamp(2rem, 4vw, 4rem);
-    padding-block: clamp(1.5rem, 4vh, 3.5rem);
+    padding-block: clamp(1.5rem, 4vh, 3rem);
   }
 
   .landing-example-layout {
@@ -320,6 +327,17 @@
 }
 
 @media (max-width: 34rem) {
+  .landing-details-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    width: max-content;
+    max-width: 100%;
+  }
+
+  .landing-footer {
+    margin-top: 1.5rem;
+  }
+
   .landing-example-layout { grid-template-columns: minmax(0, 1fr); }
   .landing-example-index { display: none; }
 }

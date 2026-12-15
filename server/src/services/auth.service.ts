@@ -13,7 +13,7 @@ function sanitizeUser(user: { _id: unknown; name: string; email: string; authPro
   return { ...safe, hasPassword: hasPassword ?? Boolean(_p) };
 }
 
-export class AuthService {
+class AuthService {
   async register(name: string, email: string, password: string) {
     const normalizedEmail = email.toLowerCase();
     const existing = await userRepository.findByEmail(normalizedEmail);

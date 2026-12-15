@@ -47,7 +47,7 @@ export const reorderIdeasSchema = z.object({
 
 export type CreateIdeaInput = z.infer<typeof createIdeaSchema>;
 export type UpdateIdeaInput = z.infer<typeof updateIdeaSchema>;
-export type PatchIdeaStatusInput = z.infer<typeof patchIdeaStatusSchema>;
-export type PatchIdeaPinInput = z.infer<typeof patchIdeaPinSchema>;
-export type ReorderIdeasInput = z.infer<typeof reorderIdeasSchema>;
-export type RenameTagInput = z.infer<typeof renameTagSchema>;
+type PatchIdeaStatusInput = z.infer<typeof patchIdeaStatusSchema>;
+type PatchIdeaPinInput = z.infer<typeof patchIdeaPinSchema>;
+type ReorderIdeasInput = z.infer<typeof reorderIdeasSchema>;
+type RenameTagInput = z.infer<typeof renameTagSchema>;

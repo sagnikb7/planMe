@@ -2,7 +2,7 @@ import { Types } from 'mongoose';
 import { IdeaModel, IIdea, IdeaStatus } from '../models/idea.model';
 import type { CreateIdeaInput, UpdateIdeaInput } from '../schemas/idea.schema';
 
-export class IdeaRepository {
+class IdeaRepository {
   async countByUser(userId: Types.ObjectId): Promise<number> {
     return IdeaModel.countDocuments({ user: userId });
   }

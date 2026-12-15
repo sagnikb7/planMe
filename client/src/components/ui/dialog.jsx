@@ -8,7 +8,6 @@ export function Dialog({ open, onOpenChange, children }) {
     </RadixDialog.Root>
   );
 }
-
 export function DialogContent({ children, className }) {
   return (
     <RadixDialog.Portal>
@@ -50,5 +49,3 @@ export function DialogFooter({ children, className }) {
     </div>
   );
 }
-
-export { RadixDialog as DialogPrimitive };

@@ -5,7 +5,7 @@ import type { IdeaStatus } from '../models/idea.model';
 import { WORKSPACE_MAX_TAGS, IDEA_LIMIT, PIN_LIMIT } from '../constants';
 import { AppError } from '../utils/errors';
 
-export class IdeaService {
+class IdeaService {
   async getAll(userId: Types.ObjectId) {
     return ideaRepository.findAllByUser(userId);
   }

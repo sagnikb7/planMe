@@ -11,7 +11,7 @@ interface CreateSessionData {
   isPending: boolean;
 }
 
-export class UserSessionRepository {
+class UserSessionRepository {
   async create(data: CreateSessionData): Promise<IUserSession> {
     const ttl = data.isPending ? PENDING_SESSION_TTL_MS : SESSION_MAX_AGE_MS;
     return UserSessionModel.create({

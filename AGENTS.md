@@ -2,6 +2,8 @@
 
 Start with [README.md](README.md) for setup and [docs/INDEX.md](docs/INDEX.md) for the relevant contract or flow. Use the implementation and its runnable tests to confirm details when prose is stale.
 
+For changes, reviews, and AI-assisted cleanup, follow [the AI contribution guide](docs/guidelines/ai-review.md).
+
 ## Where to work
 
 | Change | Start here |

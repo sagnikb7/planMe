@@ -76,18 +76,15 @@ export default function Landing() {
           <div className="landing-details-grid">
             <article>
               <Lightbulb size={18} aria-hidden="true" />
-              <h3>Capture</h3>
-              <p>Notes, links, checklists</p>
+              <div><h3>Capture</h3><p>Notes, links, checklists</p></div>
             </article>
             <article>
               <Tags size={18} aria-hidden="true" />
-              <h3>Organize</h3>
-              <p>Tags and pins</p>
+              <div><h3>Organize</h3><p>Tags and pins</p></div>
             </article>
             <article>
               <Search size={18} aria-hidden="true" />
-              <h3>Revisit</h3>
-              <p>Find what you saved</p>
+              <div><h3>Revisit</h3><p>Find what you saved</p></div>
             </article>
           </div>
         </section>

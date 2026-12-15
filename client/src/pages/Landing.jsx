@@ -1,6 +1,6 @@
 import './Landing.css';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Check, List, LockKeyhole, Lightbulb, Pin, Search, Tags } from 'lucide-react';
+import { ArrowUpRight, Check, List, LockKeyhole, PenLine, Pin, Search, Tags } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { Logo } from '@/components/Logo';
 import { Button } from '@/components/ui/button';
@@ -32,6 +32,20 @@ function WorkspaceExample() {
           <div className="landing-example-tags"><span className="tag-chip">home</span><span className="tag-chip">weekend</span></div>
         </article>
       </div>
+      <ul className="landing-features" aria-label="Workspace features">
+        <li>
+          <PenLine size={16} aria-hidden="true" />
+          <div><strong>Capture</strong><span>Notes, links, lists</span></div>
+        </li>
+        <li>
+          <Tags size={16} aria-hidden="true" />
+          <div><strong>Organize</strong><span>Tags and pins</span></div>
+        </li>
+        <li>
+          <Search size={16} aria-hidden="true" />
+          <div><strong>Revisit</strong><span>Search your ideas</span></div>
+        </li>
+      </ul>
     </section>
   );
 }
@@ -59,9 +73,7 @@ export default function Landing() {
               <span>Write it down.</span>
               <span className="landing-headline-accent">Find it again.</span>
             </h1>
-            <p className="landing-subhead">
-              A private place for notes, links, and ideas you want to keep.
-            </p>
+            <p className="landing-subhead">A private workspace for the ideas you want to keep.</p>
             <Button asChild size="lg" variant="spark" className="landing-primary">
               <Link to={user ? '/ideas' : '/register'}>
                 {user ? 'Open workspace' : 'Create free account'}
@@ -72,22 +84,6 @@ export default function Landing() {
           <WorkspaceExample />
         </section>
 
-        <section className="landing-details" aria-label="Ways to use planMe">
-          <div className="landing-details-grid">
-            <article>
-              <Lightbulb size={18} aria-hidden="true" />
-              <div><h3>Capture</h3><p>Notes, links, checklists</p></div>
-            </article>
-            <article>
-              <Tags size={18} aria-hidden="true" />
-              <div><h3>Organize</h3><p>Tags and pins</p></div>
-            </article>
-            <article>
-              <Search size={18} aria-hidden="true" />
-              <div><h3>Revisit</h3><p>Find what you saved</p></div>
-            </article>
-          </div>
-        </section>
       </main>
 
       <footer className="landing-footer landing-container">

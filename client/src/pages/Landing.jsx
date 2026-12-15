@@ -1,35 +1,113 @@
 import './Landing.css';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Check, List, LockKeyhole, PenLine, Pin, Search, Tags } from 'lucide-react';
+import { ArrowUpRight, List, LockKeyhole, Pin } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { Logo } from '@/components/Logo';
 import { Button } from '@/components/ui/button';
 
+const INITIAL_TASKS = [true, false];
+
+const EXAMPLE_IDEAS = [
+  {
+    id: 'reading',
+    title: 'A better reading corner',
+    date: 'Today',
+    details: 'Move the chair by the window. Read a chapter after dinner and see if it needs a lamp.',
+    done: 'Measure the alcove',
+    next: 'Look for a secondhand lamp',
+    tags: ['home', 'weekend'],
+    pinned: true,
+  },
+  {
+    id: 'market',
+    title: 'Sunday market notes',
+    date: 'Yesterday',
+    details: 'The tomato stall by the bakery had the good ones. Go early next week before they sell out.',
+    done: 'Find the Sunday opening time',
+    next: 'Bring the blue tote',
+    tags: ['food', 'weekend'],
+  },
+  {
+    id: 'shelf',
+    title: 'Shelf dimensions',
+    date: 'Tuesday',
+    details: 'The wall is 92 cm wide. Leave a little room on the left so the cupboard door can swing.',
+    done: 'Measure the wall',
+    next: 'Check where the studs are',
+    tags: ['home', 'projects'],
+  },
+];
+
 function WorkspaceExample() {
+  const [selectedId, setSelectedId] = useState(EXAMPLE_IDEAS[0].id);
+  const [sampleTasks, setSampleTasks] = useState({});
+  const idea = EXAMPLE_IDEAS.find(({ id }) => id === selectedId);
+  const checkedTasks = sampleTasks[idea.id] ?? INITIAL_TASKS;
+
+  function updateTask(index, checked) {
+    setSampleTasks((current) => ({
+      ...current,
+      [idea.id]: (current[idea.id] ?? INITIAL_TASKS).map((value, taskIndex) => (
+        taskIndex === index ? checked : value
+      )),
+    }));
+  }
+
   return (
     <section className="landing-example" aria-labelledby="example-title">
       <div className="landing-example-bar">
         <h2 id="example-title">Example workspace</h2>
-        <div><Search size={14} aria-hidden="true" /> <span>Search ideas</span></div>
+        <span className="landing-example-caption">Pick an idea to explore</span>
+        <select
+          className="landing-example-picker"
+          aria-label="Sample idea"
+          value={selectedId}
+          onChange={(event) => setSelectedId(event.target.value)}
+        >
+          {EXAMPLE_IDEAS.map(({ id, title }) => <option key={id} value={id}>{title}</option>)}
+        </select>
       </div>
       <div className="landing-example-layout">
         <div className="landing-example-index">
-          <p><List size={14} aria-hidden="true" /> Ideas</p>
+          <p><List size={15} aria-hidden="true" /> Ideas</p>
           <ul>
-            <li className="landing-example-selected"><Pin size={12} aria-hidden="true" /> A better reading corner</li>
-            <li>Sunday market notes</li>
-            <li>Shelf dimensions</li>
+            {EXAMPLE_IDEAS.map(({ id, title, pinned }) => (
+              <li key={id}>
+                <button type="button" aria-pressed={id === selectedId} onClick={() => setSelectedId(id)}>
+                  {pinned && <Pin size={12} aria-hidden="true" />}
+                  {title}
+                </button>
+              </li>
+            ))}
           </ul>
         </div>
-        <article className="landing-example-note">
-          <p className="landing-example-date">Today</p>
-          <h3>A better reading corner</h3>
-          <p>Try the chair by the window. Check the light before buying a floor lamp.</p>
-          <ul className="landing-example-tasks">
-            <li><span className="landing-example-check is-done"><Check size={11} aria-hidden="true" /></span> <span><span className="sr-only">Done: </span>Measure the alcove</span></li>
-            <li><span className="landing-example-check" aria-hidden="true" /> <span><span className="sr-only">To do: </span>Look for a secondhand lamp</span></li>
-          </ul>
-          <div className="landing-example-tags"><span className="tag-chip">home</span><span className="tag-chip">weekend</span></div>
+        <article className="landing-example-note" aria-live="polite">
+          <div className="landing-example-content" key={idea.id}>
+            <p className="landing-example-date">{idea.date}</p>
+            <h3>{idea.title}</h3>
+            <p>{idea.details}</p>
+            <ul className="landing-example-tasks">
+              {[idea.done, idea.next].map((task, index) => (
+                <li key={task}>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={checkedTasks[index]}
+                      onChange={(event) => updateTask(index, event.target.checked)}
+                    />
+                    <span>{task}</span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+            <div className="landing-example-meta">
+              <div className="landing-example-tags">
+                {idea.tags.map((tag) => <span className="tag-chip" key={tag}>{tag}</span>)}
+              </div>
+              <span className="landing-example-progress">{checkedTasks.filter(Boolean).length} of {checkedTasks.length} done</span>
+            </div>
+          </div>
         </article>
       </div>
     </section>
@@ -59,7 +137,7 @@ export default function Landing() {
               <span>Write it down.</span>
               <span className="landing-headline-accent">Find it again.</span>
             </h1>
-            <p className="landing-subhead">A private workspace for the ideas you want to keep.</p>
+            <p className="landing-subhead">A private workspace for the links you send yourself, the lists you keep, and the ideas you swear you’ll remember.</p>
             <Button asChild size="lg" variant="spark" className="landing-primary">
               <Link to={user ? '/ideas' : '/register'}>
                 {user ? 'Open workspace' : 'Create free account'}
@@ -69,21 +147,6 @@ export default function Landing() {
           </div>
           <WorkspaceExample />
         </section>
-
-        <ul className="landing-features" aria-label="Workspace features">
-          <li>
-            <PenLine size={16} aria-hidden="true" />
-            <div><strong>Capture</strong><span>Notes, links, checklists</span></div>
-          </li>
-          <li>
-            <Tags size={16} aria-hidden="true" />
-            <div><strong>Organize</strong><span>Tags and pins</span></div>
-          </li>
-          <li>
-            <Search size={16} aria-hidden="true" />
-            <div><strong>Revisit</strong><span>Search your ideas</span></div>
-          </li>
-        </ul>
       </main>
 
       <footer className="landing-footer landing-container">

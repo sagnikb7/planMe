@@ -56,7 +56,7 @@
   display: grid;
   align-items: center;
   gap: clamp(2rem, 6vw, 6rem);
-  padding-block: clamp(2.25rem, 8vw, 7rem);
+  padding-block: clamp(1.75rem, 5vw, 4rem);
   border-block: 1px solid var(--ds-color-border);
 }
 
@@ -66,21 +66,22 @@
 
 .landing-headline {
   margin: 0;
-  font-family: Georgia, serif;
-  font-size: clamp(2.4rem, 5.8vw, 5.6rem);
-  font-weight: 400;
-  line-height: 0.99;
-  letter-spacing: -0.065em;
+  font-family: var(--font-sans);
+  font-size: clamp(2.5rem, 5vw, 5rem);
+  font-weight: 600;
+  line-height: 0.98;
+  letter-spacing: -0.07em;
 }
 
 .landing-headline span,
-.landing-headline em {
+.landing-headline-accent {
   display: block;
 }
 
-.landing-headline em {
+.landing-headline-accent {
   color: var(--ds-color-glow);
   font-weight: inherit;
+  font-style: normal;
 }
 
 .landing-subhead {
@@ -236,7 +237,7 @@
 
 .landing-details,
 .landing-ownership {
-  padding-block: clamp(2rem, 4vw, 3.5rem);
+  padding-block: clamp(1.5rem, 3vw, 2.5rem);
   border-bottom: 1px solid var(--ds-color-border);
 }
 
@@ -250,7 +251,7 @@
 .landing-details-grid {
   display: grid;
   gap: 1.25rem;
-  margin-top: 1.5rem;
+  margin-top: 1rem;
 }
 
 .landing-details-grid article {
@@ -312,7 +313,23 @@
 
 @media (min-width: 62rem) {
   .landing-intro {
+    min-height: min(42rem, 40svh);
     grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.2fr);
+    gap: clamp(2rem, 4vw, 4rem);
+    padding-block: clamp(1.5rem, 4vh, 3.5rem);
+  }
+
+  .landing-example-layout {
+    min-height: clamp(18rem, 34vh, 31rem);
+  }
+
+  .landing-details,
+  .landing-ownership {
+    padding-block: clamp(1.25rem, 2.5vh, 2rem);
+  }
+
+  .landing-footer {
+    padding-block: 0.5rem;
   }
 }
 

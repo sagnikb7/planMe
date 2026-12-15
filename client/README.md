@@ -1,6 +1,6 @@
 # planMe client
 
-React, Vite, Tailwind, Tiptap, and Dexie. Run the full stack from the repository root using the [setup guide](../README.md). Vite serves development traffic on port 5173 and proxies the API to port 5001.
+React, Vite, Tailwind, Tiptap, and Dexie. Run the full stack from the repository root using the [setup guide](../README.md). Vite serves development traffic on port 53173 and proxies the API to port 53171.
 
 ```sh
 pnpm --filter client lint

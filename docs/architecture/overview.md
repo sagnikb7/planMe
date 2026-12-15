@@ -4,7 +4,7 @@ planMe is a pnpm workspace with a React/Vite client and a TypeScript/Express ser
 
 | Mode | Client | API |
 | --- | --- | --- |
-| Development | Vite on 5173 proxies `/api` | Express on 5001 through `tsx watch` |
+| Development | Vite on 53173 proxies `/api` | Express on 53171 through `tsx watch` |
 | Bundled local or Docker | Compiled SPA served by Express with `SERVE_CLIENT=true` | Same origin |
 | Production | Compiled SPA served by Express | Same origin behind HTTPS, with secure cookies |
 

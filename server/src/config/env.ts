@@ -14,10 +14,10 @@ const parsedMaxSessions = Number(process.env.MAX_SESSIONS_PER_USER);
 export const env = {
   isProd,
   serveClient: isProd || process.env.SERVE_CLIENT === 'true',
-  port: Number(process.env.PORT) || 5001,
+  port: Number(process.env.PORT) || 53171,
   mongoUri: process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/planme',
   cookieSecret: process.env.COOKIE_SECRET || (isProd ? '' : 'dev-cookie-secret'),
-  clientOrigin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
+  clientOrigin: process.env.CLIENT_ORIGIN || 'http://localhost:53173',
   maxSessionsPerUser: Number.isInteger(parsedMaxSessions) && parsedMaxSessions > 0
     ? parsedMaxSessions
     : MAX_SESSIONS_PER_USER,
@@ -31,7 +31,7 @@ export const env = {
   google: {
     clientId:     process.env.GOOGLE_CLIENT_ID      || '',
     clientSecret: process.env.GOOGLE_CLIENT_SECRET  || '',
-    callbackUrl:  process.env.GOOGLE_CALLBACK_URL   || 'http://localhost:5001/api/auth/google/callback',
+    callbackUrl:  process.env.GOOGLE_CALLBACK_URL   || 'http://localhost:53171/api/auth/google/callback',
   },
   auth: {
     localEnabled:  process.env.AUTH_LOCAL_ENABLED  !== 'false',

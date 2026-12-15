@@ -15,7 +15,7 @@ services:
     init: true
     restart: unless-stopped
     ports:
-      - "127.0.0.1:${PLANME_PORT:-5001}:5001"
+      - "127.0.0.1:${PLANME_PORT:-53171}:5001"
     depends_on:
       mongo:
         condition: service_healthy
@@ -27,12 +27,12 @@ services:
       COOKIE_SECRET: ${COOKIE_SECRET:?Set COOKIE_SECRET in your Compose environment}
       LOG_LEVEL: ${LOG_LEVEL:-info}
       MAX_SESSIONS_PER_USER: ${MAX_SESSIONS_PER_USER:-3}
-      CLIENT_ORIGIN: ${CLIENT_ORIGIN:-http://localhost:5001}
+      CLIENT_ORIGIN: ${CLIENT_ORIGIN:-http://localhost:53171}
       AUTH_LOCAL_ENABLED: ${AUTH_LOCAL_ENABLED:-true}
       AUTH_GOOGLE_ENABLED: ${AUTH_GOOGLE_ENABLED:-false}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
-      GOOGLE_CALLBACK_URL: ${GOOGLE_CALLBACK_URL:-http://localhost:5001/api/auth/google/callback}
+      GOOGLE_CALLBACK_URL: ${GOOGLE_CALLBACK_URL:-http://localhost:53171/api/auth/google/callback}
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_USER: ${SMTP_USER:-}

@@ -62,7 +62,7 @@ export function createApp({
   cookieSecret,
   isProd = false,
   serveClient = isProd,
-  clientOrigin = 'http://localhost:5173',
+  clientOrigin = 'http://localhost:53173',
   sessionStore,
   enableHttpLogs = true,
 }: AppOptions): Application {

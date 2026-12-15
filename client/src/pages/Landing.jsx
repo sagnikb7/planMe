@@ -57,7 +57,7 @@ export default function Landing() {
           <div className="landing-hero">
             <h1 id="landing-title" className="landing-headline">
               <span>Write it down.</span>
-              <em>Find it again.</em>
+              <span className="landing-headline-accent">Find it again.</span>
             </h1>
             <p className="landing-subhead">
               planMe is a private workspace for the ideas you want to come back to.

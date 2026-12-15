@@ -75,9 +75,11 @@ export default defineConfig({
     ],
   },
   server: {
+    port: 53173,
+    strictPort: true,
     proxy: {
       '/api': {
-        target: 'http://localhost:5001',
+        target: 'http://localhost:53171',
         changeOrigin: true,
         configure: (proxy) => {
           proxy.on('error', (_err, _req, res) => {

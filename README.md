@@ -2,7 +2,7 @@
 
 **Capture a thought. Find it when you need it.** planMe is a private workspace for collecting ideas, organizing them with tags, and returning to them later. Write notes, links, and checklists, then keep working even when your connection drops.
 
-[![Node.js 22](https://img.shields.io/badge/Node.js-22.x-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![Node.js 22+](https://img.shields.io/badge/Node.js-22%2B-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![React 19](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)](https://react.dev/)
 [![Express 4](https://img.shields.io/badge/Express-4-000000?logo=express&logoColor=white)](https://expressjs.com/)
 [![MongoDB](https://img.shields.io/badge/MongoDB-storage-47A248?logo=mongodb&logoColor=white)](https://www.mongodb.com/)
@@ -10,7 +10,20 @@
 
 ## Preview
 
-![planMe landing page showing the idea workspace preview](docs/screenshots/landing-page.png)
+![Three framed mobile screenshots showing the planMe Ideas list, an idea with a checklist, and workspace Settings](docs/screenshots/mobile-preview.png)
+
+Captured from the running app at 390 × 844 in dark mode with synthetic example data.
+
+<details>
+<summary>More mobile screens</summary>
+
+| Screen | Full-size mobile capture |
+| --- | --- |
+| Ideas | [View screenshot](docs/screenshots/mobile-ideas.png) |
+| Idea detail | [View screenshot](docs/screenshots/mobile-idea.png) |
+| Settings | [View screenshot](docs/screenshots/mobile-settings.png) |
+
+</details>
 
 ## Features
 
@@ -43,7 +56,7 @@ Stopping the stack with `docker compose down` keeps the database volume. Back it
 
 ### Develop without containers
 
-Requirements: **Node.js 22**, the pnpm version pinned in `package.json`, and a running MongoDB instance.
+Requirements: **Node.js 22 or newer**, the pnpm version pinned in `package.json`, and a running MongoDB instance. The project checks have also passed on Node.js 26.
 
 ```sh
 cp -n example.env .env

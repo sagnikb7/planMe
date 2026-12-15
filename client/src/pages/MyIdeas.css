@@ -42,6 +42,23 @@
   z-index: 1;
 }
 
+@media (max-width: 39.999rem) {
+  .ideas-control-group[aria-label="Sort ideas"] > button:not([aria-label]) {
+    padding-inline: 0.25rem;
+    font-size: 0.6875rem;
+  }
+
+  .ideas-create {
+    width: 2.75rem;
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  .ideas-create-label {
+    display: none;
+  }
+}
+
 @container (max-width: 20rem) {
   .ideas-control-group > button:not([aria-label]) {
     min-width: 2rem;

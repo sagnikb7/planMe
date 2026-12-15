@@ -686,15 +686,15 @@ export default function MyIdeas() {
             )}
 
             {atIdeaLimit ? (
-              <Button variant="spark" size="sm" disabled className="ideas-create shrink-0 h-11" title={`Idea limit of ${IDEA_LIMIT} reached`}>
+              <Button variant="spark" size="sm" disabled className="ideas-create shrink-0 h-11" aria-label="New idea" title={`Idea limit of ${IDEA_LIMIT} reached`}>
                 <Plus className="w-4 h-4" />
-                <span>New idea</span>
+                <span className="ideas-create-label">New idea</span>
               </Button>
             ) : (
               <Button asChild variant="spark" size="sm" className="ideas-create shrink-0 h-11">
-                <Link to="/ideas/add">
+                <Link to="/ideas/add" aria-label="New idea">
                   <Plus className="w-4 h-4" />
-                  <span>New idea</span>
+                  <span className="ideas-create-label">New idea</span>
                 </Link>
               </Button>
             )}

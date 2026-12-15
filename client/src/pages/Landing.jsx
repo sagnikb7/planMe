@@ -1,6 +1,6 @@
 import './Landing.css';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Check, List, Pin, Search } from 'lucide-react';
+import { ArrowUpRight, Check, List, LockKeyhole, Lightbulb, Pin, Search, Tags } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { Logo } from '@/components/Logo';
 import { Button } from '@/components/ui/button';
@@ -60,8 +60,7 @@ export default function Landing() {
               <span className="landing-headline-accent">Find it again.</span>
             </h1>
             <p className="landing-subhead">
-              planMe is a private workspace for the ideas you want to come back to.
-              Capture a thought, give it a tag, and pick it up when you’re ready.
+              A private place for notes, links, and ideas you want to keep.
             </p>
             <Button asChild size="lg" variant="spark" className="landing-primary">
               <Link to={user ? '/ideas' : '/register'}>
@@ -73,41 +72,35 @@ export default function Landing() {
           <WorkspaceExample />
         </section>
 
-        <section className="landing-details" aria-labelledby="details-title">
-          <h2 id="details-title">From first thought to next step</h2>
+        <section className="landing-details" aria-label="Ways to use planMe">
           <div className="landing-details-grid">
             <article>
+              <Lightbulb size={18} aria-hidden="true" />
               <h3>Capture</h3>
-              <p>Start with a sentence, a link, or a checklist. Keep writing if your connection drops.</p>
+              <p>Notes, links, checklists</p>
             </article>
             <article>
+              <Tags size={18} aria-hidden="true" />
               <h3>Organize</h3>
-              <p>Group ideas with tags and pin the ones you’re working on. Archive ideas you’ve finished.</p>
+              <p>Tags and pins</p>
             </article>
             <article>
+              <Search size={18} aria-hidden="true" />
               <h3>Revisit</h3>
-              <p>Search by a word you remember, or open a tag when you want to browse.</p>
+              <p>Find what you saved</p>
             </article>
           </div>
-        </section>
-
-        <section className="landing-ownership" aria-labelledby="ownership-title">
-          <div>
-            <h2 id="ownership-title">Your ideas stay yours.</h2>
-            <p>Ideas are private to your account. Export them as JSON or delete your account from Settings.</p>
-          </div>
-          <Link to="/privacy">Privacy policy <ArrowUpRight size={15} aria-hidden="true" /></Link>
         </section>
       </main>
 
       <footer className="landing-footer landing-container">
         <div>
           <Logo />
-          <p>© {new Date().getFullYear()} planMe</p>
+          <p><LockKeyhole size={12} aria-hidden="true" /> © {new Date().getFullYear()} planMe · Private to your account</p>
         </div>
         <nav aria-label="Footer">
           <Link to="/terms">Terms</Link>
-          <Link to="/design-system">Design system</Link>
+          <Link to="/privacy">Privacy</Link>
           <a href="https://github.com/sagnikb7/planMe">Source code</a>
         </nav>
       </footer>

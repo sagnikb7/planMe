@@ -94,6 +94,7 @@ export default function Landing() {
         <nav aria-label="Footer">
           <Link to="/terms">Terms</Link>
           <Link to="/privacy">Privacy</Link>
+          <Link to="/design-system">Design system</Link>
           <a href="https://github.com/sagnikb7/planMe">Source code</a>
         </nav>
       </footer>

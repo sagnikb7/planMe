@@ -14,7 +14,6 @@ function LegalShell({ title, subtitle, children }) {
         <nav className="legal-nav">
           <Link to="/privacy">Privacy</Link>
           <Link to="/terms">Terms</Link>
-          <a href="mailto:sagnikbetal@gmail.com">Contact</a>
         </nav>
       </header>
 
@@ -67,13 +66,6 @@ export function PrivacyPolicy() {
           Settings; that permanently removes your account, ideas, and sessions from the server.
         </p>
       </section>
-
-      <section>
-        <h2>Contact</h2>
-        <p>
-          For privacy or support questions, email <a href="mailto:sagnikbetal@gmail.com">sagnikbetal@gmail.com</a>.
-        </p>
-      </section>
     </LegalShell>
   );
 }
@@ -104,7 +96,7 @@ export function TermsOfService() {
         <h2>Account responsibility</h2>
         <p>
           Keep your login details secure. If you think your account has been accessed without permission,
-          change your password and contact support.
+          change your password.
         </p>
       </section>
 
@@ -113,13 +105,6 @@ export function TermsOfService() {
         <p>
           planMe is provided as an early-stage product. The app may change, improve, or experience
           downtime as the service evolves.
-        </p>
-      </section>
-
-      <section>
-        <h2>Contact</h2>
-        <p>
-          Questions about these terms can be sent to <a href="mailto:sagnikbetal@gmail.com">sagnikbetal@gmail.com</a>.
         </p>
       </section>
     </LegalShell>

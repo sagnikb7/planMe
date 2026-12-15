@@ -1,7 +1,9 @@
 import path from 'path';
 import dotenv from 'dotenv';
 
-dotenv.config({ path: path.join(__dirname, '../../..', '.env') });
+if (process.env.NODE_ENV !== 'test') {
+  dotenv.config({ path: path.join(__dirname, '../../..', '.env') });
+}
 
 const isProd = process.env.NODE_ENV === 'production';
 
@@ -11,6 +13,7 @@ const parsedMaxSessions = Number(process.env.MAX_SESSIONS_PER_USER);
 
 export const env = {
   isProd,
+  serveClient: isProd || process.env.SERVE_CLIENT === 'true',
   port: Number(process.env.PORT) || 5001,
   mongoUri: process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/planme',
   cookieSecret: process.env.COOKIE_SECRET || (isProd ? '' : 'dev-cookie-secret'),
@@ -32,6 +35,8 @@ export const env = {
   },
   auth: {
     localEnabled:  process.env.AUTH_LOCAL_ENABLED  !== 'false',
-    googleEnabled: process.env.AUTH_GOOGLE_ENABLED !== 'false',
+    googleEnabled: process.env.AUTH_GOOGLE_ENABLED !== 'false' && Boolean(
+      process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
+    ),
   },
 } as const;

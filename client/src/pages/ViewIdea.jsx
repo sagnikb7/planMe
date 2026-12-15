@@ -158,7 +158,7 @@ export default function ViewIdea() {
   return (
     <div className="mx-auto max-w-2xl space-y-5">
       {/* Top bar */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <Link
           to="/ideas"
           className="flex items-center gap-1.5 text-sm text-[var(--ds-color-text-muted)] transition-colors hover:text-[var(--ds-color-text)]"
@@ -168,7 +168,7 @@ export default function ViewIdea() {
         </Link>
 
         {idea && (
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1 sm:gap-2">
             {idea.status === 'archived' ? (
               <>
                 <Button variant="outline" size="sm" onClick={handleRestore} disabled={restoring}>
@@ -214,7 +214,7 @@ export default function ViewIdea() {
       )}
 
       {idea && (
-        <div className="surface-card p-8">
+        <div className="surface-card p-4 sm:p-8">
           <h1 className={idea.title ? 'idea-view-title' : 'idea-view-title text-[var(--ds-color-text-soft)] italic'}>
             {idea.title || 'Untitled'}
           </h1>

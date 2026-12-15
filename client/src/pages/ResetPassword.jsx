@@ -45,23 +45,17 @@ export default function ResetPassword() {
   return (
     <div className="auth-root">
       <div className="auth-card">
-        <div className="mb-1 flex items-center gap-2">
+        <Link to="/" aria-label="planMe home" className="auth-brand">
           <Logo className="text-lg" />
-        </div>
-        <p className="text-xs tracking-wide text-[var(--ds-color-text-muted)]">
-          Where sparks become plans.
-        </p>
-
-        <div className="auth-card-divider" />
-
-        <h1 className="mb-0.5 text-xl font-semibold text-[var(--ds-color-text)]">Choose a new password</h1>
+        </Link>
+        <h1 className="auth-title">Choose a new password</h1>
         <p className="mb-5 text-sm text-[var(--ds-color-text-muted)]">
           {passwordPolicyMessage}
         </p>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           {errors.root && (
-            <p className="feedback-error px-3 py-2 text-sm">{errors.root.message}</p>
+            <p role="alert" className="feedback-error px-3 py-2 text-sm">{errors.root.message}</p>
           )}
           <div className="space-y-1.5">
             <Label htmlFor="password">New password</Label>

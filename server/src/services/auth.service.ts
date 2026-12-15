@@ -4,14 +4,13 @@ import { Types } from 'mongoose';
 import { userRepository } from '../repositories/user.repository';
 import { ideaRepository } from '../repositories/idea.repository';
 import { userSessionRepository } from '../repositories/user-session.repository';
-import { env } from '../config/env';
 import { RESET_TOKEN_TTL_MS, BCRYPT_ROUNDS } from '../constants';
 import { sendPasswordResetEmail, isSmtpConfigured } from '../utils/email';
 import logger from '../utils/logger';
 
-function sanitizeUser(user: { _id: unknown; name: string; email: string; authProvider?: 'local' | 'google'; createdAt?: Date; password?: string | null; googleId?: string | null; resetPasswordTokenHash?: unknown; resetPasswordExpiresAt?: unknown }) {
-  const { password: _p, googleId: _g, resetPasswordTokenHash: _t, resetPasswordExpiresAt: _e, ...safe } = user;
-  return { ...safe, hasPassword: !!_p };
+function sanitizeUser(user: { _id: unknown; name: string; email: string; authProvider?: 'local' | 'google'; createdAt?: Date; password?: string | null; hasPassword?: boolean; googleId?: string | null; resetPasswordTokenHash?: unknown; resetPasswordExpiresAt?: unknown }) {
+  const { password: _p, hasPassword, googleId: _g, resetPasswordTokenHash: _t, resetPasswordExpiresAt: _e, ...safe } = user;
+  return { ...safe, hasPassword: hasPassword ?? Boolean(_p) };
 }
 
 export class AuthService {

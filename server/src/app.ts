@@ -19,6 +19,7 @@ interface AppOptions {
   mongoUri: string;
   cookieSecret: string;
   isProd?: boolean;
+  serveClient?: boolean;
   clientOrigin?: string;
   sessionStore?: Store;
   enableHttpLogs?: boolean;
@@ -60,6 +61,7 @@ export function createApp({
   mongoUri,
   cookieSecret,
   isProd = false,
+  serveClient = isProd,
   clientOrigin = 'http://localhost:5173',
   sessionStore,
   enableHttpLogs = true,
@@ -106,13 +108,20 @@ export function createApp({
   app.use('/api/sessions', sessionsRouter);
   app.use('/api/health', healthRouter);
 
-  if (isProd) {
+  app.use('/api', (_req, res) => {
+    res.status(404).json({ error: 'API route not found' });
+  });
+
+  if (serveClient) {
     const clientDist = path.join(__dirname, '../../client/dist');
     app.use(express.static(clientDist));
     app.get('*', (_req, res) => res.sendFile(path.join(clientDist, 'index.html')));
   }
 
-  app.use((err: Error, req: Request, res: Response, _next: NextFunction) => {
+  app.use((err: Error & { type?: string }, req: Request, res: Response, next: NextFunction) => {
+    if (res.headersSent) return next(err);
+    if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'Invalid request body' });
+    if (err.type === 'entity.too.large') return res.status(413).json({ error: 'Request body too large' });
     logger.error({ method: req.method, path: req.originalUrl, errorName: err.name, errorMessage: err.message }, 'Unhandled request error');
     res.status(500).json({ error: 'Internal server error' });
   });

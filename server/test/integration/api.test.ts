@@ -1,10 +1,11 @@
+import { randomUUID } from 'node:crypto';
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
 import request from 'supertest';
 import session from 'express-session';
 import mongoose from 'mongoose';
 
 import { createApp } from '../../src/app';
-import { connectToDatabase, disconnectFromDatabase } from '../../src/config/database';
+import { disconnectFromDatabase } from '../../src/config/database';
 import { UserModel } from '../../src/models/user.model';
 import { IdeaModel } from '../../src/models/idea.model';
 import { UserSessionModel } from '../../src/models/user-session.model';
@@ -12,6 +13,8 @@ import { lookupLocation } from '../../src/utils/geo';
 import { MAX_SESSIONS_PER_USER } from '../../src/constants';
 
 const TEST_MONGO_URI = process.env.MONGO_TEST_URI ?? 'mongodb://127.0.0.1:27017/planme_test';
+
+const TEST_DB_NAME = `planme_test_${randomUUID().replaceAll('-', '')}`;
 
 let agent: ReturnType<typeof request.agent>;
 
@@ -38,13 +41,16 @@ function createSharedTestSetup() {
 }
 
 beforeAll(async () => {
-  await connectToDatabase(TEST_MONGO_URI);
+  await mongoose.connect(TEST_MONGO_URI, { dbName: TEST_DB_NAME, serverSelectionTimeoutMS: 5_000 });
   agent = request.agent(createTestApp());
 });
 
 afterAll(async () => {
-  await mongoose.connection.db?.dropDatabase();
-  await disconnectFromDatabase();
+  try {
+    if (mongoose.connection.name === TEST_DB_NAME) await mongoose.connection.db?.dropDatabase();
+  } finally {
+    await disconnectFromDatabase();
+  }
 });
 
 beforeEach(async () => {
@@ -116,7 +122,10 @@ describe('auth flow: register → login → /me → logout', () => {
     expect(login.body.user.password).toBeUndefined();
     expect(login.headers['set-cookie'][0]).toMatch(/connect\.sid=/);
 
-    expect((await agent.get('/api/auth/me')).status).toBe(200);
+    const profile = await agent.get('/api/auth/me');
+    expect(profile.status).toBe(200);
+    expect(profile.body.user.hasPassword).toBe(true);
+    expect(profile.body.user).not.toHaveProperty('password');
 
     const logout = await agent.post('/api/auth/logout');
     expect(logout.status).toBe(200);
@@ -250,6 +259,13 @@ describe('password reset flow', () => {
     await UserModel.updateOne({ email: 'expire@example.com' }, { resetPasswordExpiresAt: new Date(Date.now() - 1000) });
 
     const res = await agent.post('/api/auth/reset-password').send({ token, password: 'Newpassword1!' });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/invalid or expired/i);
+  });
+
+  it('rejects an unrecognized reset token', async () => {
+    const res = await agent.post('/api/auth/reset-password')
+      .send({ token: 'a'.repeat(64), password: 'Newpassword1!' });
     expect(res.status).toBe(400);
     expect(res.body.error).toMatch(/invalid or expired/i);
   });
@@ -621,6 +637,14 @@ describe('session management', () => {
     expect(resolve.body.user).toBeTruthy();
 
     expect((await pending.get('/api/ideas')).status).toBe(200);
+    const promotedSessions = (await pending.get('/api/sessions/me')).body.sessions;
+    expect(promotedSessions.filter((entry: { isCurrent: boolean }) => entry.isCurrent)).toHaveLength(1);
+
+    expect((await pending.post('/api/auth/logout')).status).toBe(200);
+    const replacement = await request.agent(app).post('/api/auth/login').send({
+      email: 'pending3@example.com', password: 'Password1!',
+    });
+    expect(replacement.status).toBe(200);
   });
 
   it('resolve is rejected when session limit is still reached', async () => {
@@ -675,6 +699,18 @@ describe('session management', () => {
     expect((await b.delete(`/api/sessions/${aSessionOpaqueId}`)).status).toBe(404);
   });
 
+  it('includes the resolved location in the session list', async () => {
+    const email = 'session-location@example.test';
+    await agent.post('/api/auth/register').send({ name: 'Geo User', email, password: 'Password1!' });
+    await agent.post('/api/auth/login').send({ email, password: 'Password1!' });
+    const user = await UserModel.findOne({ email }).orFail();
+    await UserSessionModel.updateMany({ userId: user._id }, { ip: '8.8.8.8' });
+
+    const res = await agent.get('/api/sessions');
+    expect(res.status).toBe(200);
+    expect(res.body.sessions[0].location).toBe(lookupLocation('8.8.8.8'));
+  });
+
   it('marks exactly one session as isCurrent', async () => {
     const { app } = createSharedTestSetup();
     const a1 = request.agent(app);
@@ -699,5 +735,23 @@ describe('session management', () => {
     await a.post('/api/auth/register').send({ name: 'Full', email: 'full@example.com', password: 'Password1!' });
     await a.post('/api/auth/login').send({ email: 'full@example.com', password: 'Password1!' });
     expect((await a.post('/api/sessions/resolve')).status).toBe(401);
+  });
+});
+
+describe('API error responses', () => {
+  it('returns JSON 404 for an unknown API route', async () => {
+    const res = await request(createApp({
+      mongoUri: TEST_MONGO_URI, cookieSecret: 'test-cookie-secret',
+      serveClient: true, sessionStore: new session.MemoryStore(), enableHttpLogs: false,
+    })).get('/api/unknown');
+    expect(res.status).toBe(404);
+    expect(res.body.error).toBe('API route not found');
+  });
+
+  it('reports invalid JSON and oversized requests as client errors', async () => {
+    const broken = await agent.post('/api/auth/register').type('json').send('{');
+    expect(broken.status).toBe(400);
+    const oversized = await agent.post('/api/auth/register').send({ name: 'x'.repeat(70 * 1024) });
+    expect(oversized.status).toBe(413);
   });
 });

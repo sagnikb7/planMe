@@ -61,9 +61,10 @@
   font-size: 0.875rem;
   color: var(--ds-color-text);
   line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 
-.rich-editor .ProseMirror p.is-editor-empty:first-child::before {
+.rich-editor .ProseMirror:has(> p:only-child > br.ProseMirror-trailingBreak)::before {
   content: attr(data-placeholder);
   color: var(--ds-color-text-soft);
   pointer-events: none;
@@ -176,4 +177,19 @@
 .rich-editor .ProseMirror li[data-checked="true"] > div {
   text-decoration: line-through;
   opacity: 0.45;
+}
+
+.rich-editor .ProseMirror pre {
+  white-space: pre-wrap;
+}
+
+@media (max-width: 767px) {
+  .rich-editor .ProseMirror { font-size: 1rem; }
+}
+
+@media (pointer: coarse) {
+  .rich-editor-toolbar-btn {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
 }

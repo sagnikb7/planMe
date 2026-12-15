@@ -64,15 +64,16 @@ router.post('/resolve', ensurePending, async (req, res, next) => {
     const user = await userRepository.findById(userId.toString());
     if (!user) return res.status(404).json({ error: 'User not found' });
 
-    // Promote the pending session to active in our tracking store
-    await sessionService.promoteToActive(req.session.id);
-
-    // Delete pendingUserId so the session is no longer treated as pending
-    delete req.session.pendingUserId;
-
-    req.logIn(user as Express.User, (loginErr) => {
+    const pendingSessionId = req.session.id;
+    req.logIn(user as Express.User, async (loginErr) => {
       if (loginErr) return next(loginErr);
-      res.json({ user: authService.sanitize(user as Parameters<typeof authService.sanitize>[0]) });
+      try {
+        // Passport rotates the ID when the user becomes authenticated.
+        await sessionService.promoteToActive(pendingSessionId, req.session.id);
+        res.json({ user: authService.sanitize(user as Parameters<typeof authService.sanitize>[0]) });
+      } catch (err) {
+        next(err);
+      }
     });
   } catch {
     res.status(500).json({ error: 'Failed to resolve session' });

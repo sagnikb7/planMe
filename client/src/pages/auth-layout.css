@@ -1,67 +1,37 @@
 .auth-root {
   min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
+  padding: clamp(1rem, 4vw, 2rem);
   background:
     radial-gradient(ellipse 70% 50% at 50% 100%, rgba(245, 158, 11, 0.07) 0%, transparent 60%),
-    radial-gradient(ellipse 40% 30% at 50% 0%, rgba(245, 158, 11, 0.03) 0%, transparent 70%),
     var(--ds-color-bg);
-  padding: 2rem 1.25rem;
-}
-
-/* Lock body scroll on auth pages — the app-shell padding-bottom would
-   otherwise make the body taller than the viewport even when content fits */
-body:has(.auth-root) {
-  overflow: hidden;
-}
-
-@media (max-width: 640px) {
-  .auth-root {
-    height: 100dvh;
-    min-height: unset;
-    overflow-y: auto;
-    justify-content: safe center;
-    padding: 1.25rem 1rem;
-    scrollbar-width: none;
-  }
-  .auth-root::-webkit-scrollbar {
-    display: none;
-  }
 }
 
 .auth-card {
-  width: 100%;
-  max-width: 26rem;
-  background: rgba(22, 22, 22, 0.80);
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  width: min(100%, 27rem);
+  padding: clamp(1.125rem, 5vw, 2rem);
+  background: var(--ds-color-bg-elevated);
+  border: 1px solid var(--ds-color-border-strong);
   border-radius: var(--ds-radius-lg);
-  padding: 2rem;
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  box-shadow:
-    0 0 0 1px rgba(245, 158, 11, 0.04),
-    0 8px 32px rgba(0, 0, 0, 0.5),
-    0 1px 0 rgba(255, 255, 255, 0.05) inset;
-  animation: ds-fade-up 0.28s ease-out both;
-  animation-delay: 0.06s;
 }
 
-.auth-card-divider {
-  height: 1px;
-  background: var(--ds-color-border);
-  margin: 1.25rem 0;
+.auth-brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  margin-bottom: 1rem;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .auth-card { animation: none; }
+.auth-title {
+  margin: 0 0 1rem;
+  color: var(--ds-color-text);
+  font-size: clamp(1.375rem, 4vw, 1.625rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
 }
 
-[data-theme="light"] .auth-card {
-  background: rgba(238, 232, 213, 0.92);
-  border: 1px solid rgba(101, 123, 131, 0.14);
-  box-shadow:
-    0 0 0 1px rgba(245, 158, 11, 0.06),
-    0 8px 32px rgba(0, 0, 0, 0.1);
+@media (max-width: 767px) {
+  .auth-card input:not([type="checkbox"]) { font-size: 1rem; }
 }

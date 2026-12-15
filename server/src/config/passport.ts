@@ -60,9 +60,11 @@ export function configurePassport(passport: PassportStatic): void {
   passport.deserializeUser(async (id, done) => {
     try {
       const user = await UserModel.findById(id)
-        .select('-password -resetPasswordTokenHash -resetPasswordExpiresAt -googleId')
+        .select('-resetPasswordTokenHash -resetPasswordExpiresAt -googleId')
         .lean();
-      done(null, user as Express.User);
+      if (!user) return done(null, false);
+      const { password, ...profile } = user;
+      done(null, { ...profile, hasPassword: Boolean(password) });
     } catch (err) {
       done(err);
     }

@@ -60,12 +60,11 @@ export default function SessionLimit() {
   };
 
   return (
-    <div className="auth-root min-h-screen">
-      <div className="mb-8 flex flex-col items-center gap-2 text-center">
-        <Logo className="text-xl" />
-      </div>
-
-      <div className="auth-card w-full max-w-md">
+    <div className="auth-root">
+      <div className="auth-card">
+        <div className="auth-brand">
+          <Logo className="text-lg" />
+        </div>
         <div className="mb-5 flex items-center gap-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--ds-color-danger-soft)]">
             <ShieldAlert className="h-5 w-5 text-[var(--ds-color-danger)]" />

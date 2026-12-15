@@ -70,12 +70,13 @@ function NavItem({ to, icon: Icon, label, mobile = false }) {
       end={to === '/ideas'}
       className={({ isActive }) => cn(
         mobile
-          ? 'flex min-w-0 flex-1 flex-col items-center gap-1 rounded-[var(--ds-radius-sm)] px-2 py-2 text-[12px] font-medium transition-[color,background-color] duration-150'
-          : 'relative flex items-center gap-2.5 rounded-[var(--ds-radius-sm)] px-3 py-2 text-sm transition-[color,background-color,box-shadow] duration-150',
+          ? 'flex min-w-0 flex-1 flex-col items-center gap-1 whitespace-nowrap rounded-[var(--ds-radius-sm)] px-1 py-2 text-[12px] font-medium transition-[color,background-color] duration-150'
+          : 'flex min-h-11 items-center gap-2.5 rounded-[var(--ds-radius-sm)] px-3 py-2 text-sm transition-colors duration-150 md:max-lg:flex-col md:max-lg:justify-center md:max-lg:gap-1 md:max-lg:px-1 md:max-lg:text-xs',
+        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ds-color-glow)]',
         isActive
           ? mobile
             ? 'bg-[var(--ds-color-glow-soft)] text-[var(--ds-color-glow)]'
-            : 'bg-[var(--ds-color-glow-soft)] text-[var(--ds-color-text)] font-medium shadow-[inset_2px_0_0_var(--ds-color-glow)]'
+            : 'bg-[var(--ds-color-surface-strong)] text-[var(--ds-color-text)] font-medium'
           : 'text-[var(--ds-color-text-muted)] hover:bg-[var(--ds-color-accent-soft)] hover:text-[var(--ds-color-text)]'
       )}
     >
@@ -216,8 +217,6 @@ export function AppShell() {
     return () => document.removeEventListener('visibilitychange', handleVisibility);
   }, []);
 
-  const sectionTitle = navItems.find((item) => location.pathname.startsWith(item.to))?.label || 'Workspace';
-
   return (
     <div className="app-shell app-shell-layout">
       <a
@@ -226,22 +225,22 @@ export function AppShell() {
       >
         Skip to main content
       </a>
-      <div className="app-shell-inner mx-auto flex min-h-screen max-w-[var(--ds-size-container)] gap-0 md:gap-6 px-0 py-0 md:px-6 md:py-6">
+      <div className="app-shell-inner flex min-h-dvh">
 
         {/* Sidebar */}
-        <aside className="surface-glass hidden w-56 shrink-0 flex-col p-3 md:flex sticky top-6 h-[calc(100dvh-3rem)]">
-          <div className="mb-6 px-2 pt-1">
+        <aside className="app-sidebar sticky top-0 hidden h-dvh w-24 shrink-0 flex-col overflow-y-auto border-r border-[var(--ds-color-border)] bg-[var(--ds-color-bg-elevated)] p-3 md:flex lg:w-52 lg:p-4 2xl:w-56">
+          <div className="mb-6 flex justify-center pt-1 lg:justify-start lg:px-2">
             <Link to="/" aria-label="Go to home page">
               <Logo className="text-sm" />
             </Link>
           </div>
 
-          <nav className="flex-1 space-y-0.5">
+          <nav aria-label="Workspace" className="flex-1 space-y-1">
             {navItems.map((item) => <NavItem key={item.to} {...item} />)}
           </nav>
 
-          <div className="mt-4 border-t border-[var(--ds-color-border)] pt-3 px-3 flex items-center justify-between">
-            <p className="text-[11px] text-[var(--ds-color-text-soft)]">
+          <div className="mt-4 flex items-center justify-center border-t border-[var(--ds-color-border)] pt-3 lg:justify-between lg:px-2">
+            <p className="hidden text-[11px] text-[var(--ds-color-text-soft)] lg:block">
               planMe <span className="opacity-50">v{__APP_VERSION__}</span>
             </p>
             <button
@@ -256,10 +255,9 @@ export function AppShell() {
 
         {/* Main content */}
         <div className="app-shell-content-col flex min-w-0 flex-1 flex-col min-h-0">
-          <h1 className="sr-only">{sectionTitle}</h1>
           <OfflineBanner status={bannerStatus} />
 
-          <main ref={mainRef} id="main-content" key={location.pathname} className="app-shell-main ds-page-enter min-w-0 flex-1 px-4 py-4 md:px-0">
+          <main ref={mainRef} id="main-content" tabIndex={-1} key={location.pathname} className="app-shell-main min-w-0 flex-1">
             <Outlet />
           </main>
         </div>
@@ -272,7 +270,7 @@ export function AppShell() {
       )}
 
       {/* Mobile bottom nav */}
-      <nav className={cn('nav-shell fixed inset-x-3 z-20 rounded-[var(--ds-radius-lg)] px-2 pt-2 md:hidden', navHidden && 'nav-hidden')}>
+      <nav aria-label="Workspace" className={cn('nav-shell fixed inset-x-3 z-20 rounded-[var(--ds-radius-lg)] px-2 pt-2 md:hidden', navHidden && 'nav-hidden')}>
         <div className="flex items-center gap-1">
           {navItems.map((item) => <NavItem key={item.to} {...item} mobile />)}
         </div>

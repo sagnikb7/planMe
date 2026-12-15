@@ -4,9 +4,13 @@ import { AuthContext } from '@/context/auth-context';
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(undefined); // undefined = loading
+  const [authProviders, setAuthProviders] = useState(null);
   const [pendingSessions, setPendingSessions] = useState(null); // set when session limit hit
 
   useEffect(() => {
+    api.get('/auth/providers')
+      .then((res) => setAuthProviders(res.data))
+      .catch(() => {});
     api.get('/auth/me')
       .then((res) => setUser(res.data.user))
       .catch(() => setUser(null));
@@ -66,6 +70,7 @@ export function AuthProvider({ children }) {
   return (
     <AuthContext.Provider value={{
       user,
+      authProviders,
       pendingSessions,
       login,
       register,

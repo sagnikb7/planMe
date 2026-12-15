@@ -5,3 +5,10 @@ client/dist
 server/dist
 .env
 .git
+.env.*
+**/coverage
+**/.DS_Store
+.agents
+.claude
+.pnpm-store
+test-results

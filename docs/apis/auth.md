@@ -1,83 +1,22 @@
-# API — Auth (`/api/auth`)
+# Auth API
 
-All endpoints validated with Zod. Rate limits skip in `NODE_ENV=test`.
+Base path `/api/auth`. Local account endpoints depend on `AUTH_LOCAL_ENABLED`. Google endpoints require both credentials and an enabled Google strategy.
 
----
+| Method and path | Request | Success |
+| --- | --- | --- |
+| GET `/providers` | Public | `{ local, google }` booleans |
+| POST `/register` | `{ name, email, password }` | 201, creates a local account |
+| POST `/login` | `{ email, password, rememberMe? }` | 200 `{ user }`, or 202 `{ sessionLimited: true, sessions }` |
+| POST `/logout` | Signed in | 200, destroys the current session |
+| GET `/me` | Signed in | 200 `{ user }` |
+| PATCH `/me` | Signed in, `{ name }` | 200 `{ user }` |
+| DELETE `/me` | Signed in | 200, removes the account and related data |
+| POST `/forgot-password` | `{ email }` | 200 with a generic message. Development may include `resetUrl`. |
+| POST `/reset-password` | `{ token, password }` | 200, updates the password |
+| POST `/change-password` | Signed in, `{ currentPassword, newPassword }` | 200, updates the password |
+| GET `/google` | Public | Redirects to the OAuth provider |
+| GET `/google/callback` | Provider callback | Redirects to Ideas, session recovery, or Sign in |
 
-## POST /register
-- **Rate**: 10/hr
-- **Input**: `{ name: string≥2, email: valid, password: strong }`
-- **Output**: 201 `{ message }`
-- **Errors**: 409 email conflict, 500
-- **Side effects**: creates User (bcrypt hash, email lowercase)
+Common errors include 400 for invalid fields, 401 for failed authentication, 409 for an existing email, 429 for rate limits, and 503 for disabled strategies. A user response includes `_id`, `name`, `email`, `authProvider`, `hasPassword`, and timestamps. Credential material is excluded.
 
-## POST /login
-- **Rate**: 20/15min
-- **Input**: `{ email, password, rememberMe?: boolean }`
-- **Output (normal)**: 200 `{ user: SanitizedUser }`
-- **Output (limit)**: 202 `{ sessionLimited: true, sessions: SessionInfo[] }`
-- **Errors**: 401 bad credentials
-- **Side effects**: session.regenerate(), creates UserSession, sets cookie maxAge if rememberMe
-
-## POST /logout
-- **Auth**: ensureAuthenticated
-- **Output**: 200 `{ message }`
-- **Side effects**: destroys session + MongoStore entry + UserSession record, clears cookie
-
-## GET /me
-- **Output**: 200 `{ user: SanitizedUser }` or 401
-
-## POST /forgot-password
-- **Rate**: 5/hr
-- **Input**: `{ email }`
-- **Output**: 200 `{ message, resetUrl? }` (resetUrl only in dev/non-prod)
-- **Side effects**: sets resetPasswordTokenHash + resetPasswordExpiresAt; sends email in prod
-
-## POST /reset-password
-- **Rate**: 10/15min
-- **Input**: `{ token: string≥32, password: strong }`
-- **Output**: 200 `{ message }`
-- **Errors**: 400 invalid/expired token
-- **Side effects**: updates password hash, clears reset token fields
-
-## PATCH /me
-- **Auth**: ensureAuthenticated
-- **Input**: `{ name: string≥2 }`
-- **Output**: 200 `{ user: SanitizedUser }`
-- **Side effects**: updates name in DB + live session (req.user.name)
-
-## POST /change-password
-- **Auth**: ensureAuthenticated · **Rate**: 10/15min
-- **Input**: `{ currentPassword, newPassword: strong }`
-- **Output**: 200 `{ message }`
-- **Errors**: 400 wrong current password
-- **Side effects**: updates password hash; sessions remain active
-
-## DELETE /me
-- **Auth**: ensureAuthenticated
-- **Output**: 200 `{ message }`
-- **Side effects**: cascade deletes all ideas + all UserSession records → deletes user → logout
-
----
-
-## GET /google
-- Redirects to Google OAuth consent screen
-- Requires `AUTH_GOOGLE_ENABLED=true` (default); returns 503 if disabled
-
-## GET /google/callback
-- OAuth redirect target; handled by Passport
-- On success: redirects to `/ideas`
-- On failure: redirects to `/login?error=google`
-- Applies session-limit flow same as local login
-
----
-
-## SanitizedUser shape
-```ts
-{
-  _id, name, email, authProvider: 'local' | 'google',
-  hasPassword: boolean,   // false for Google-only accounts
-  createdAt, updatedAt
-}
-// stripped: password, googleId, resetPasswordTokenHash, resetPasswordExpiresAt
-```
+See the [auth flow](../flows/auth.md) and [executable API contract](../../server/test/integration/api.test.ts).

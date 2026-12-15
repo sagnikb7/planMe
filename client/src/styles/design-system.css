@@ -12,8 +12,8 @@
   --ds-color-surface: #1a1a1a;
   --ds-color-surface-strong: #222222;
   --ds-color-text: #e8e8e8;
-  --ds-color-text-muted: #888888;
-  --ds-color-text-soft: #666666;
+  --ds-color-text-muted: #a4a4a4;
+  --ds-color-text-soft: #929292;
   --ds-color-border: rgba(255, 255, 255, 0.07);
   --ds-color-border-strong: rgba(255, 255, 255, 0.12);
   --ds-color-accent: #ffffff;
@@ -106,14 +106,10 @@
 .ds-loader-dot:nth-child(2) { animation-delay: 0.18s; }
 .ds-loader-dot:nth-child(3) { animation-delay: 0.36s; }
 
-/* Entrance — use on page roots and route transitions */
+/* Entrance for individual items and floating surfaces */
 @keyframes ds-fade-up {
   from { opacity: 0; transform: translateY(7px); }
   to   { opacity: 1; transform: translateY(0);   }
-}
-
-.ds-page-enter {
-  animation: ds-fade-up 0.22s ease-out both;
 }
 
 /* Pure opacity fade — used for overlays and scrims */
@@ -129,7 +125,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ds-page-enter { animation: none; }
   .ds-loader-dot { animation-duration: 3s; }
 }
 
@@ -142,6 +137,27 @@
     radial-gradient(ellipse 65% 40% at 10% 5%, rgba(245, 158, 11, 0.045) 0%, transparent 60%),
     radial-gradient(ellipse 40% 30% at 92% 90%, rgba(99, 102, 241, 0.028) 0%, transparent 60%),
     var(--ds-color-bg);
+}
+
+.app-shell-main {
+  --workspace-gutter: clamp(1rem, 2vw, 3rem);
+  padding-block: clamp(1rem, 2vw, 2.5rem);
+  padding-inline: max(var(--workspace-gutter), env(safe-area-inset-left))
+    max(var(--workspace-gutter), env(safe-area-inset-right));
+}
+
+.app-sidebar {
+  padding-top: max(1rem, env(safe-area-inset-top));
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+.workspace-title {
+  margin: 0 0 1rem;
+  color: var(--ds-color-text);
+  font-size: clamp(1.375rem, 2vw, 1.625rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
 }
 
 /* Mobile: lock the shell to the viewport — main becomes the scroll container.
@@ -185,7 +201,7 @@
   transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.nav-shell.nav-hidden {
+.nav-shell.nav-hidden:not(:focus-within) {
   transform: translateY(calc(100% + 1rem + env(safe-area-inset-bottom, 0px)));
 }
 
@@ -319,7 +335,7 @@
   --ds-color-surface-strong: #e8e0cc;
   --ds-color-text: #073642;
   --ds-color-text-muted: #586e75;
-  --ds-color-text-soft: #657b83;
+  --ds-color-text-soft: #586e75;
   --ds-color-border: rgba(101, 123, 131, 0.13);
   --ds-color-border-strong: rgba(101, 123, 131, 0.22);
   --ds-color-accent: #073642;

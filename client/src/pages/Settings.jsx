@@ -19,9 +19,9 @@ function isValidTag(tag) {
 
 function SectionLabel({ children }) {
   return (
-    <p className="px-1 text-[10px] font-semibold uppercase tracking-widest text-[var(--ds-color-text-soft)]">
+    <h2 className="px-1 text-sm font-semibold text-[var(--ds-color-text)]">
       {children}
-    </p>
+    </h2>
   );
 }
 
@@ -30,6 +30,7 @@ function ThemeOption({ value, label, icon: Icon, current, onChange }) {
   return (
     <button
       onClick={() => onChange(value)}
+      aria-pressed={active}
       className={[
         'flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium transition-colors',
         active
@@ -242,12 +243,13 @@ export default function Settings() {
   return (
     <div className="mx-auto max-w-lg space-y-6">
 
+      <h1 className="workspace-title">Settings</h1>
       {/* App / PWA — only shown when install action is available or already installed */}
       {(installPrompt || installed) && (
         <div className="space-y-2">
           <SectionLabel>App</SectionLabel>
           <div className="surface-card">
-            <div className="flex items-center justify-between px-4 py-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4">
               <div className="flex items-start gap-3">
                 <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--ds-radius-sm)] bg-[var(--ds-color-surface-strong)] text-[var(--ds-color-text-muted)]">
                   <Smartphone className="h-3.5 w-3.5" />
@@ -281,12 +283,12 @@ export default function Settings() {
       <div className="space-y-2">
         <SectionLabel>Preferences</SectionLabel>
         <div className="surface-card">
-          <div className="flex items-center justify-between px-4 py-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4">
             <div>
               <p className="text-sm font-medium text-[var(--ds-color-text)]">Appearance</p>
               <p className="mt-0.5 text-xs text-[var(--ds-color-text-muted)]">Choose your preferred theme</p>
             </div>
-            <div className="flex overflow-hidden rounded-[var(--ds-radius-sm)] border border-[var(--ds-color-border-strong)]">
+            <div role="group" aria-label="Appearance" className="flex rounded-[var(--ds-radius-sm)] border border-[var(--ds-color-border-strong)]">
               <ThemeOption value="dark" label="Dark" icon={Moon} current={theme} onChange={setTheme} />
               <ThemeOption value="light" label="Light" icon={Sun} current={theme} onChange={setTheme} />
             </div>
@@ -337,7 +339,7 @@ export default function Settings() {
           )}
 
           {/* Export */}
-          <div className="flex items-center justify-between px-4 py-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4">
             <div>
               <p className="text-sm font-medium text-[var(--ds-color-text)]">Export ideas</p>
               <p className="mt-0.5 text-xs text-[var(--ds-color-text-muted)]">Download all your ideas as a JSON file.</p>
@@ -399,7 +401,7 @@ export default function Settings() {
           )}
 
           {/* Delete account */}
-          <div className="flex items-center justify-between px-4 py-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4">
             <div>
               <p className="text-sm font-medium text-[var(--ds-color-text)]">Delete account</p>
               <p className="mt-0.5 text-xs text-[var(--ds-color-text-muted)]">Permanently removes your account and all ideas.</p>
@@ -417,7 +419,7 @@ export default function Settings() {
 
       {/* Keyboard shortcuts — visible on mobile where sidebar button isn't */}
       <div className="surface-card divide-y divide-[var(--ds-color-border)] overflow-hidden md:hidden">
-        <div className="flex items-center justify-between px-4 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4">
           <div>
             <p className="text-sm font-medium text-[var(--ds-color-text)]">Keyboard shortcuts</p>
             <p className="mt-0.5 text-xs text-[var(--ds-color-text-muted)]">Works when a keyboard is connected.</p>

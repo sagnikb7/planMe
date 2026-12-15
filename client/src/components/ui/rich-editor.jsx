@@ -1,5 +1,5 @@
 import './rich-editor.css';
-import { useEditor, EditorContent } from '@tiptap/react';
+import { useEditor, useEditorState, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import TaskList from '@tiptap/extension-task-list';
 import TaskItem from '@tiptap/extension-task-item';
@@ -21,7 +21,7 @@ const TOOLBAR = [
   { label: '</>',title: 'Inline code',    action: (e) => e.chain().focus().toggleCode().run(),           active: (e) => e.isActive('code') },
 ];
 
-export function RichEditor({ content = '', onChange, disabled, placeholder = 'Describe your idea…', className }) {
+export function RichEditor({ content = '', onChange, disabled, placeholder = 'Describe your idea…', className, labelledBy }) {
   const editor = useEditor({
     extensions: [
       StarterKit,
@@ -36,13 +36,22 @@ export function RichEditor({ content = '', onChange, disabled, placeholder = 'De
     editorProps: {
       attributes: {
         'data-placeholder': placeholder,
+        'role': 'textbox',
+        'aria-multiline': 'true',
+        'aria-labelledby': labelledBy,
+        'aria-label': labelledBy ? undefined : 'Details',
       },
     },
   });
 
+  const activeTools = useEditorState({
+    editor,
+    selector: ({ editor: current }) => TOOLBAR.map((item) => Boolean(item && current && item.active(current))),
+  });
+
   return (
     <div className={cn('rich-editor', className)}>
-      <div className="rich-editor-toolbar" aria-label="Formatting toolbar">
+      <div className="rich-editor-toolbar" role="group" aria-label="Formatting toolbar">
         {TOOLBAR.map((item, i) =>
           item === null ? (
             <span key={i} className="rich-editor-toolbar-divider" aria-hidden="true" />
@@ -51,14 +60,14 @@ export function RichEditor({ content = '', onChange, disabled, placeholder = 'De
               key={item.label}
               type="button"
               title={item.title}
+              aria-label={item.title}
+              aria-pressed={activeTools?.[i] ?? false}
               disabled={disabled}
-              onMouseDown={(e) => {
-                e.preventDefault();
-                if (editor) item.action(editor);
-              }}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => editor && item.action(editor)}
               className={cn(
                 'rich-editor-toolbar-btn',
-                editor && item.active(editor) && 'is-active'
+                activeTools?.[i] && 'is-active'
               )}
             >
               {item.label}

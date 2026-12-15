@@ -61,8 +61,8 @@ export class SessionService {
     await userSessionRepository.deleteBySessionId(sessionId);
   }
 
-  async promoteToActive(sessionId: string): Promise<void> {
-    await userSessionRepository.promoteToActive(sessionId);
+  async promoteToActive(pendingSessionId: string, activeSessionId: string): Promise<void> {
+    await userSessionRepository.promoteToActive(pendingSessionId, activeSessionId);
   }
 }
 

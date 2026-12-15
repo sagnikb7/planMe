@@ -4,13 +4,17 @@
   color: var(--ds-color-text);
   line-height: 1.25;
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .idea-content {
   font-size: 0.9375rem;
   line-height: 1.75;
+  overflow-wrap: anywhere;
   color: var(--ds-color-text);
 }
+
+.idea-content pre { white-space: pre-wrap; }
 
 .idea-content p { margin: 0 0 0.5rem; }
 .idea-content p:last-child { margin-bottom: 0; }

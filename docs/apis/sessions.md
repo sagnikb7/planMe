@@ -1,44 +1,13 @@
-# API — Sessions (`/api/sessions`)
+# Sessions and health APIs
 
-Session routes are accessible to both fully-authenticated and pending users (session limit flow).
+| Method and path | Access | Success |
+| --- | --- | --- |
+| GET `/api/sessions` | Signed in or pending | `{ sessions }` for the owner |
+| GET `/api/sessions/me` | Signed in | `{ sessions }` with the current session flagged |
+| DELETE `/api/sessions/:id` | Signed in or pending | `{ ok: true }` after terminating an owned session |
+| POST `/api/sessions/resolve` | Pending | `{ user }` after completing sign-in |
+| GET `/api/health` | Public | 200 with `status: 'ok'` and MongoDB status, or 503 when degraded |
 
----
+Session entries contain `id`, `ip`, `device`, `location`, `createdAt`, and `isCurrent`. Use the opaque response ID to terminate a session. Termination returns 404 for an unknown ID and 400 for the current signed-in session. When the cap remains full, resolve returns 409 with the current session list.
 
-## GET /
-- **Auth**: `ensureAuthOrPending`
-- **Output**: `{ sessions: SessionInfo[] }` — all sessions for user
-- `isCurrent` is false for pending sessions (no express session.id match)
-
-## GET /me
-- **Auth**: `ensureAuthenticated` (alias, profile page use)
-- **Output**: `{ sessions: SessionInfo[] }` — marks current session
-
-## DELETE /:id
-- **Auth**: `ensureAuthOrPending`
-- **`:id`**: opaque `UserSession._id` (not the express sessionId)
-- **Output**: `{ ok: true }` or 404
-- **Errors**: 400 if trying to terminate own current session (use logout)
-- **Side effects**: deletes UserSession record + destroys express session from store (immediate sign-out)
-
-## POST /resolve
-- **Auth**: `ensurePending` only (has `pendingUserId`, no Passport user)
-- **Output**: 200 `{ user: SanitizedUser }`
-- **Errors**: 409 if still at session limit (with current sessions)
-- **Side effects**: `promoteToActive` (isPending→false), removes `pendingUserId` from session, `req.logIn(user)`
-
----
-
-## SessionInfo shape
-```ts
-{
-  id: string,          // UserSession._id
-  ip: string,
-  device: string,      // parsed UA e.g. "Chrome on macOS"
-  location: string,    // geoip-lite lookup; "Local" for private IPs
-  createdAt: string,   // ISO
-  isCurrent: boolean,
-}
-```
-
-## Health
-`GET /api/health` → `{ ok: true }` — excluded from HTTP logs.
+See the [session limit flow](../flows/session-limit.md).

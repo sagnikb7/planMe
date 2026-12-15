@@ -28,7 +28,6 @@ import { cn } from '@/lib/utils';
 
 const VIEW_KEY = 'planme-view';
 const SORT_KEY = 'planme-sort';
-const SORT_SHORT = { newest: 'New', updated: 'Upd', 'a-z': 'A–Z', manual: '↕' };
 
 function StatusBadge({ status }) {
   return (
@@ -101,16 +100,6 @@ function SortableIdeaCard({ idea, sortBy, filterTag, setFilterTag, onDelete, onA
       style={style}
       className={cn('idea-card', isArchived && 'opacity-50')}
     >
-      {sortBy === 'manual' && (
-        <button
-          className="idea-drag-handle idea-drag-handle--card"
-          {...attributes}
-          {...listeners}
-          aria-label="Drag to reorder"
-        >
-          <GripVertical className="h-3.5 w-3.5" />
-        </button>
-      )}
       <IdeaBody
         idea={idea}
         filterTag={filterTag}
@@ -121,12 +110,22 @@ function SortableIdeaCard({ idea, sortBy, filterTag, setFilterTag, onDelete, onA
         onPin={onPin}
         isArchived={isArchived}
         compact
+        dragHandle={sortBy === 'manual' && (
+          <button
+            className="idea-drag-handle"
+            {...attributes}
+            {...listeners}
+            aria-label="Drag to reorder"
+          >
+            <GripVertical className="h-3.5 w-3.5" />
+          </button>
+        )}
       />
     </div>
   );
 }
 
-function IdeaBody({ idea, filterTag, setFilterTag, onDelete, onArchive, onRestore, onPin, isArchived, compact = false }) {
+function IdeaBody({ idea, filterTag, setFilterTag, onDelete, onArchive, onRestore, onPin, isArchived, compact = false, dragHandle }) {
   const navigate = useNavigate();
   const isLocal = idea._id?.startsWith('local_');
   const [menuOpen, setMenuOpen] = useState(false);
@@ -143,7 +142,7 @@ function IdeaBody({ idea, filterTag, setFilterTag, onDelete, onArchive, onRestor
     if (!btn) return;
     const rect = btn.getBoundingClientRect();
     const flipUp = rect.bottom + 220 > window.innerHeight;
-    const alignRight = rect.left + 160 > window.innerWidth;
+    const alignRight = rect.right >= 160;
     setMenuPos({
       top: flipUp ? undefined : rect.bottom + 4,
       bottom: flipUp ? window.innerHeight - rect.top + 4 : undefined,
@@ -163,18 +162,26 @@ function IdeaBody({ idea, filterTag, setFilterTag, onDelete, onArchive, onRestor
       justClosed.current = true;
       setMenuOpen(false);
     };
-    const closeKey = (e) => { if (e.key === 'Escape') setMenuOpen(false); };
+    menuDropRef.current?.querySelector('button')?.focus({ preventScroll: true });
+    const closeKey = (e) => {
+      if (e.key === 'Escape') {
+        setMenuOpen(false);
+        menuBtnRef.current?.focus({ preventScroll: true });
+      }
+    };
     // Close on any scroll — dropdown position becomes stale
     const closeScroll = () => setMenuOpen(false);
     document.addEventListener('mousedown', close);
     document.addEventListener('touchstart', close);
     window.addEventListener('keydown', closeKey);
     window.addEventListener('scroll', closeScroll, true);
+    window.addEventListener('resize', closeScroll);
     return () => {
       document.removeEventListener('mousedown', close);
       document.removeEventListener('touchstart', close);
       window.removeEventListener('keydown', closeKey);
       window.removeEventListener('scroll', closeScroll, true);
+      window.removeEventListener('resize', closeScroll);
     };
   }, [menuOpen]);
 
@@ -246,16 +253,19 @@ function IdeaBody({ idea, filterTag, setFilterTag, onDelete, onArchive, onRestor
     </>
   );
 
-  // Grid card: ⋮ top-left, tags bottom-left, date bottom-right
+  // Grid card: title and actions above the preview, tags and date below
   if (compact) {
     return (
       <div className={cn('idea-row-body', !isLocal && 'cursor-pointer')} onClick={handleBodyClick}>
         {menuDropdown}
         <div className="idea-title-row">
-          {menuBtn}
           {idea.pinned && <Pin className="h-3 w-3 shrink-0 text-[var(--ds-color-glow)]" aria-label="Pinned" />}
           <h3 className={cn('idea-title', !idea.title && 'text-[var(--ds-color-text-soft)] italic')}>{titleEl}</h3>
           {badges}
+          <div className="idea-card-actions">
+            {dragHandle}
+            {menuBtn}
+          </div>
         </div>
         <div className="idea-preview-rich" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(idea.details) }} />
         <div className="idea-card-footer">
@@ -319,7 +329,7 @@ export default function MyIdeas() {
   const [filterTag, setFilterTag] = useState('');
   const [showArchived, setShowArchived] = useState(false);
   const [view, setView] = useState(() =>
-    window.innerWidth < 640 ? 'grid' : (localStorage.getItem(VIEW_KEY) || 'list')
+    localStorage.getItem(VIEW_KEY) || (window.matchMedia('(min-width: 40rem)').matches ? 'list' : 'grid')
   );
   const [activeId, setActiveId] = useState(null);
 
@@ -360,13 +370,6 @@ export default function MyIdeas() {
     const handler = () => searchRef.current?.focus();
     window.addEventListener('planme:focus-search', handler);
     return () => window.removeEventListener('planme:focus-search', handler);
-  }, []);
-
-  // Grid is the only sensible layout on mobile — enforce it on resize too
-  useEffect(() => {
-    const onResize = () => { if (window.innerWidth < 640) setView('grid'); };
-    window.addEventListener('resize', onResize, { passive: true });
-    return () => window.removeEventListener('resize', onResize);
   }, []);
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
@@ -537,7 +540,8 @@ export default function MyIdeas() {
   }
 
   return (
-    <main>
+    <div className="ideas-workspace">
+      <h1 className="workspace-title">Ideas</h1>
       {fromCache && (
         <p className="mb-3 text-xs text-[var(--ds-color-text-soft)] px-1">
           Showing cached ideas — changes will sync when you reconnect.
@@ -595,14 +599,13 @@ export default function MyIdeas() {
         </div>
       ) : (
         <>
-          {/* Unified controls row */}
-          <div className="flex items-center gap-2 mt-3 mb-2">
-            {/* Search — taller on mobile */}
-            <div className="relative flex-1 min-w-0">
+          <div className="ideas-toolbar">
+            <div className="ideas-search relative min-w-0">
               <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--ds-color-text-soft)]" />
               <Input
                 ref={searchRef}
-                className="h-10 sm:h-8 pl-8 pr-7 text-sm sm:text-xs"
+                className="h-11 pl-8 pr-8 text-base sm:text-sm"
+                aria-label="Search ideas"
                 placeholder="Search…"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
@@ -619,12 +622,12 @@ export default function MyIdeas() {
               )}
             </div>
 
-            {/* Sort — abbreviated labels on mobile */}
-            <div className="flex shrink-0 overflow-hidden rounded-[var(--ds-radius-sm)] border border-[var(--ds-color-border-strong)]">
+            <div className="ideas-control-group" role="group" aria-label="Sort ideas">
               {SORT_OPTIONS.map(({ key, label }) => (
                 <button
                   key={key}
                   onClick={() => persistSort(key)}
+                  aria-pressed={sortBy === key}
                   className={cn(
                     'px-2 sm:px-2.5 py-1.5 text-xs font-medium transition-colors',
                     sortBy === key
@@ -632,14 +635,12 @@ export default function MyIdeas() {
                       : 'text-[var(--ds-color-text-muted)] hover:text-[var(--ds-color-text)]'
                   )}
                 >
-                  <span className="sm:hidden">{SORT_SHORT[key]}</span>
-                  <span className="hidden sm:inline">{label}</span>
+                  {label}
                 </button>
               ))}
             </div>
 
-            {/* View toggle — desktop only (single column on mobile = no difference) */}
-            <div className="hidden sm:flex shrink-0 overflow-hidden rounded-[var(--ds-radius-sm)] border border-[var(--ds-color-border-strong)]">
+            <div className="ideas-control-group" role="group" aria-label="Idea layout">
               <button
                 onClick={() => persistView('list')}
                 className={cn(
@@ -649,6 +650,7 @@ export default function MyIdeas() {
                     : 'text-[var(--ds-color-text-muted)] hover:text-[var(--ds-color-text)]'
                 )}
                 aria-label="List view"
+                aria-pressed={view === 'list'}
               >
                 <List className="h-3.5 w-3.5" />
               </button>
@@ -661,17 +663,18 @@ export default function MyIdeas() {
                     : 'text-[var(--ds-color-text-muted)] hover:text-[var(--ds-color-text)]'
                 )}
                 aria-label="Grid view"
+                aria-pressed={view === 'grid'}
               >
                 <LayoutGrid className="h-3.5 w-3.5" />
               </button>
             </div>
 
-            {/* Archive toggle — desktop inline, mobile below */}
             {archivedCount > 0 && (
               <button
                 onClick={() => setShowArchived((v) => !v)}
+                aria-pressed={showArchived}
                 className={cn(
-                  'hidden sm:flex items-center gap-1.5 text-xs shrink-0 transition-colors',
+                  'inline-flex min-h-11 items-center gap-1.5 px-2 text-xs shrink-0 transition-colors',
                   showArchived
                     ? 'text-[var(--ds-color-text-muted)]'
                     : 'text-[var(--ds-color-text-soft)] hover:text-[var(--ds-color-text-muted)]'
@@ -682,39 +685,20 @@ export default function MyIdeas() {
               </button>
             )}
 
-            {/* New idea — icon+label on desktop, icon-only on mobile */}
             {atIdeaLimit ? (
-              <Button variant="spark" size="sm" disabled className="shrink-0 h-10 sm:h-[var(--ds-size-control-sm)]" title={`Idea limit of ${IDEA_LIMIT} reached`}>
+              <Button variant="spark" size="sm" disabled className="ideas-create shrink-0 h-11" title={`Idea limit of ${IDEA_LIMIT} reached`}>
                 <Plus className="w-4 h-4" />
-                <span className="hidden sm:inline">New idea</span>
+                <span>New idea</span>
               </Button>
             ) : (
-              <Button asChild variant="spark" size="sm" className="shrink-0 h-10 sm:h-[var(--ds-size-control-sm)]">
+              <Button asChild variant="spark" size="sm" className="ideas-create shrink-0 h-11">
                 <Link to="/ideas/add">
                   <Plus className="w-4 h-4" />
-                  <span className="hidden sm:inline">New idea</span>
+                  <span>New idea</span>
                 </Link>
               </Button>
             )}
           </div>
-
-          {/* Archive toggle row — mobile only */}
-          {archivedCount > 0 && (
-            <div className="flex sm:hidden mb-2">
-              <button
-                onClick={() => setShowArchived((v) => !v)}
-                className={cn(
-                  'flex items-center gap-1.5 text-xs transition-colors',
-                  showArchived
-                    ? 'text-[var(--ds-color-text-muted)]'
-                    : 'text-[var(--ds-color-text-soft)] hover:text-[var(--ds-color-text-muted)]'
-                )}
-              >
-                <Archive className="h-3 w-3" />
-                {showArchived ? 'Hide archived' : `${archivedCount} archived`}
-              </button>
-            </div>
-          )}
 
           {/* Tags — horizontal scroll on mobile, wrap on desktop */}
           {allTags.length > 0 && (
@@ -817,6 +801,6 @@ export default function MyIdeas() {
         onConfirm={handleDelete}
       />
 
-    </main>
+    </div>
   );
 }

@@ -30,7 +30,7 @@ function GoogleIcon() {
 }
 
 export default function Register() {
-  const { register: registerUser } = useAuth();
+  const { register: registerUser, authProviders } = useAuth();
   const navigate = useNavigate();
   const { register, handleSubmit, formState: { errors, isSubmitting }, setError } = useForm({
     resolver: zodResolver(schema),
@@ -49,21 +49,14 @@ export default function Register() {
   return (
     <div className="auth-root">
       <div className="auth-card">
-        <div className="mb-1 flex items-center gap-2">
+        <Link to="/" aria-label="planMe home" className="auth-brand">
           <Logo className="text-lg" />
-        </div>
-        <p className="text-xs tracking-wide text-[var(--ds-color-text-muted)]">
-          Where sparks become plans.
-        </p>
-
-        <div className="auth-card-divider" />
-
-        <h1 className="mb-0.5 text-xl font-semibold text-[var(--ds-color-text)]">Create account</h1>
-        <p className="mb-5 text-sm text-[var(--ds-color-text-muted)]">Free, private, no fluff.</p>
+        </Link>
+        <h1 className="auth-title">Create account</h1>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           {errors.root && (
-            <p className="feedback-error px-3 py-2 text-sm">{errors.root.message}</p>
+            <p role="alert" className="feedback-error px-3 py-2 text-sm">{errors.root.message}</p>
           )}
           <div className="space-y-1.5">
             <Label htmlFor="name">Name</Label>
@@ -88,19 +81,23 @@ export default function Register() {
           </Button>
         </form>
 
-        <div className="my-4 flex items-center gap-3">
-          <div className="h-px flex-1 bg-[var(--ds-color-border)]" />
-          <span className="text-xs text-[var(--ds-color-text-soft)]">or</span>
-          <div className="h-px flex-1 bg-[var(--ds-color-border)]" />
-        </div>
+        {authProviders?.google && (
+          <>
+            <div className="my-4 flex items-center gap-3">
+              <div className="h-px flex-1 bg-[var(--ds-color-border)]" />
+              <span className="text-xs text-[var(--ds-color-text-soft)]">or</span>
+              <div className="h-px flex-1 bg-[var(--ds-color-border)]" />
+            </div>
 
-        <a
-          href="/api/auth/google"
-          className="flex w-full items-center justify-center gap-2.5 rounded-[var(--ds-radius-md)] border border-[var(--ds-color-border-strong)] bg-[var(--ds-color-surface-strong)] px-4 py-2.5 text-sm font-medium text-[var(--ds-color-text)] transition-colors hover:bg-[var(--ds-color-surface)]"
-        >
-          <GoogleIcon />
-          Continue with Google
-        </a>
+            <a
+              href="/api/auth/google"
+              className="flex w-full items-center justify-center gap-2.5 rounded-[var(--ds-radius-md)] border border-[var(--ds-color-border-strong)] bg-[var(--ds-color-surface-strong)] px-4 py-2.5 text-sm font-medium text-[var(--ds-color-text)] transition-colors hover:bg-[var(--ds-color-surface)]"
+            >
+              <GoogleIcon />
+              Continue with Google
+            </a>
+          </>
+        )}
 
         <p className="mt-5 text-center text-sm text-[var(--ds-color-text-muted)]">
           Already have an account?{' '}

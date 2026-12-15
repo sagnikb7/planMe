@@ -29,7 +29,7 @@ function GoogleIcon() {
 }
 
 export default function Login() {
-  const { login } = useAuth();
+  const { login, authProviders } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const { register, handleSubmit, formState: { errors, isSubmitting }, setError } = useForm({
@@ -53,17 +53,10 @@ export default function Login() {
   return (
     <div className="auth-root">
       <div className="auth-card">
-        <div className="mb-1 flex items-center gap-2">
+        <Link to="/" aria-label="planMe home" className="auth-brand">
           <Logo className="text-lg" />
-        </div>
-        <p className="text-xs tracking-wide text-[var(--ds-color-text-muted)]">
-          Where sparks become plans.
-        </p>
-
-        <div className="auth-card-divider" />
-
-        <h1 className="mb-0.5 text-xl font-semibold text-[var(--ds-color-text)]">Sign in</h1>
-        <p className="mb-5 text-sm text-[var(--ds-color-text-muted)]">Welcome back.</p>
+        </Link>
+        <h1 className="auth-title">Sign in</h1>
 
         {location.state?.registered && (
           <p className="feedback-success mb-4 px-3 py-2 text-sm">Account created. You can log in now.</p>
@@ -72,12 +65,12 @@ export default function Login() {
           <p className="feedback-success mb-4 px-3 py-2 text-sm">Password updated.</p>
         )}
         {new URLSearchParams(location.search).get('error') === 'google' && (
-          <p className="feedback-error mb-4 px-3 py-2 text-sm">Google sign-in failed. Please try again.</p>
+          <p role="alert" className="feedback-error mb-4 px-3 py-2 text-sm">Google sign-in failed. Please try again.</p>
         )}
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           {errors.root && (
-            <p className="feedback-error px-3 py-2 text-sm">{errors.root.message}</p>
+            <p role="alert" className="feedback-error px-3 py-2 text-sm">{errors.root.message}</p>
           )}
           <div className="space-y-1.5">
             <Label htmlFor="email">Email</Label>
@@ -105,21 +98,25 @@ export default function Login() {
           </Button>
         </form>
 
-        <div className="my-4 flex items-center gap-3">
-          <div className="h-px flex-1 bg-[var(--ds-color-border)]" />
-          <span className="text-xs text-[var(--ds-color-text-soft)]">or</span>
-          <div className="h-px flex-1 bg-[var(--ds-color-border)]" />
-        </div>
+        {authProviders?.google && (
+          <>
+            <div className="my-4 flex items-center gap-3">
+              <div className="h-px flex-1 bg-[var(--ds-color-border)]" />
+              <span className="text-xs text-[var(--ds-color-text-soft)]">or</span>
+              <div className="h-px flex-1 bg-[var(--ds-color-border)]" />
+            </div>
 
-        <a
-          href="/api/auth/google"
-          className="flex w-full items-center justify-center gap-2.5 rounded-[var(--ds-radius-md)] border border-[var(--ds-color-border-strong)] bg-[var(--ds-color-surface-strong)] px-4 py-2.5 text-sm font-medium text-[var(--ds-color-text)] transition-colors hover:bg-[var(--ds-color-surface)]"
-        >
-          <GoogleIcon />
-          Continue with Google
-        </a>
+            <a
+              href="/api/auth/google"
+              className="flex w-full items-center justify-center gap-2.5 rounded-[var(--ds-radius-md)] border border-[var(--ds-color-border-strong)] bg-[var(--ds-color-surface-strong)] px-4 py-2.5 text-sm font-medium text-[var(--ds-color-text)] transition-colors hover:bg-[var(--ds-color-surface)]"
+            >
+              <GoogleIcon />
+              Continue with Google
+            </a>
+          </>
+        )}
 
-        <div className="mt-5 flex items-center justify-between text-sm text-[var(--ds-color-text-muted)]">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-sm text-[var(--ds-color-text-muted)]">
           <Link to="/register" className="link-accent underline-offset-4 hover:underline">Create account</Link>
           <Link to="/forgot-password" className="link-accent underline-offset-4 hover:underline">Forgot password?</Link>
         </div>

@@ -20,6 +20,10 @@ import { REMEMBER_ME_MAX_AGE_MS } from '../constants';
 
 const router = Router();
 
+router.get('/providers', (_req, res) => {
+  res.json({ local: env.auth.localEnabled, google: env.auth.googleEnabled });
+});
+
 // Strategy switches — set AUTH_LOCAL_ENABLED=false or AUTH_GOOGLE_ENABLED=false in .env to disable
 if (!env.auth.localEnabled) {
   for (const path of ['/register', '/login', '/forgot-password', '/reset-password', '/change-password']) {
@@ -121,9 +125,13 @@ router.post('/logout', ensureAuthenticated, (req, res, next) => {
     req.session.destroy(async (sessionErr) => {
       if (sessionErr) return res.status(500).json({ error: 'Logout failed' });
 
-      await sessionService.deleteBySessionId(sessionId);
       res.clearCookie('connect.sid');
-      res.json({ message: 'Logged out' });
+      try {
+        await sessionService.deleteBySessionId(sessionId);
+        res.json({ message: 'Logged out' });
+      } catch (err) {
+        next(err);
+      }
     });
   });
 });

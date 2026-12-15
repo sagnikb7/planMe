@@ -1,36 +1,49 @@
 services:
-
   mongo:
     image: mongo:7
     restart: unless-stopped
     volumes:
       - mongo_data:/data/db
     healthcheck:
-      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
       interval: 10s
       timeout: 5s
-      retries: 5
+      retries: 6
 
   app:
     build: .
+    init: true
     restart: unless-stopped
     ports:
-      - "5001:5001"
+      - "127.0.0.1:${PLANME_PORT:-5001}:5001"
     depends_on:
       mongo:
         condition: service_healthy
     environment:
-      NODE_ENV: production
+      NODE_ENV: ${PLANME_ENV:-development}
+      SERVE_CLIENT: "true"
       PORT: 5001
-      MONGO_URI: mongodb://mongo:27017/planme
-      COOKIE_SECRET: ${COOKIE_SECRET:-change-me-in-production}
+      MONGO_URI: ${PLANME_MONGO_URI:-mongodb://mongo:27017/planme}
+      COOKIE_SECRET: ${COOKIE_SECRET:?Set COOKIE_SECRET in your Compose environment}
       LOG_LEVEL: ${LOG_LEVEL:-info}
       MAX_SESSIONS_PER_USER: ${MAX_SESSIONS_PER_USER:-3}
+      CLIENT_ORIGIN: ${CLIENT_ORIGIN:-http://localhost:5001}
+      AUTH_LOCAL_ENABLED: ${AUTH_LOCAL_ENABLED:-true}
+      AUTH_GOOGLE_ENABLED: ${AUTH_GOOGLE_ENABLED:-false}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_CALLBACK_URL: ${GOOGLE_CALLBACK_URL:-http://localhost:5001/api/auth/google/callback}
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASS: ${SMTP_PASS:-}
       SMTP_FROM: ${SMTP_FROM:-noreply@planme.app}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5001/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 10s
 
 volumes:
   mongo_data:

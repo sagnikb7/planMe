@@ -1,35 +1,8 @@
-# Session Limit Flow
+# Session limit flow
 
-Triggered when a login attempt would exceed `MAX_SESSIONS_PER_USER` (3).
+1. When a login reaches the active-session cap, the server creates a pending session. Local sign-in returns 202, and Google sends the browser to `/session-limit`.
+2. The client lists active sessions. Pending users can list and terminate their own sessions and request resolution. Workspace APIs require a fully authenticated user.
+3. After a session is terminated, Continue calls `POST /api/sessions/resolve`. The server checks capacity again.
+4. Passport establishes the authenticated session with a new ID. The server updates the pending tracking record to the new ID and marks it active so Profile and sign-out address the same session.
 
-## Server-side
-1. `session.regenerate()` — creates fresh session
-2. Store `req.session.pendingUserId = userId` (marks as pending, not authenticated)
-3. Create `UserSession` record with `isPending: true`
-4. Return **202** `{ sessionLimited: true, sessions: SessionInfo[] }`
-
-## Client-side (AuthContext)
-1. Login returns `{ sessionLimited: true }` → `Login.jsx` redirects to `/session-limit`
-2. `SessionLimit` page shows active sessions via `GET /api/sessions`
-3. User terminates one → `DELETE /api/sessions/:id`
-4. User clicks "Continue" → `POST /api/sessions/resolve`
-
-## Resolve (POST /api/sessions/resolve)
-- Requires `ensurePending` (session has `pendingUserId`, no Passport user)
-- Re-counts active sessions; 409 if still at limit
-- `sessionService.promoteToActive()` → sets `isPending: false` on UserSession
-- Removes `pendingUserId` from session
-- `req.logIn(user)` → full authentication
-
-## Middleware Guards
-| Guard | Allows |
-|---|---|
-| `ensureAuthenticated` | Passport-authenticated only |
-| `ensurePending` | `pendingUserId` only |
-| `ensureAuthOrPending` | Either (used by sessions routes) |
-
-## Session Info Shape (returned to client)
-```ts
-{ id, ip, device, location, createdAt, isCurrent }
-```
-`location` resolved at list time via `geoip-lite`; private IPs → `"Local"`.
+The default cap is 3. See the [session API](../apis/sessions.md) and [integration tests](../../server/test/integration/api.test.ts).

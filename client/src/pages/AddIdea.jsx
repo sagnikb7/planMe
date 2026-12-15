@@ -1,6 +1,6 @@
 import './add-idea.css';
 import { useState, useEffect } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
@@ -42,11 +42,11 @@ export default function AddIdea() {
     api.get('/ideas/tags').then((res) => setWorkspaceTags((res.data.tags || []).map((t) => t.tag))).catch(() => {});
   }, []);
 
-  const { register, handleSubmit, watch, formState: { errors, isSubmitting }, setError } = useForm({
+  const { register, handleSubmit, control, formState: { errors, isSubmitting }, setError } = useForm({
     resolver: zodResolver(schema),
     defaultValues: { title: prefillTitle },
   });
-  const titleValue = watch('title') ?? '';
+  const titleValue = useWatch({ control, name: 'title' }) ?? '';
 
   const saveLocally = async (payload) => {
     const localId = `local_${crypto.randomUUID()}`;
@@ -94,8 +94,9 @@ export default function AddIdea() {
 
   return (
     <div className="add-idea-page mx-auto max-w-3xl">
-      <Card className="add-idea-card w-full">
-        <CardContent className="add-idea-content pt-6">
+      <h1 className="workspace-title">New idea</h1>
+      <Card className="w-full">
+        <CardContent className="pt-6">
           <form onSubmit={handleSubmit(onSubmit)} className="add-idea-form space-y-4" id="idea-form">
             {errors.root && (
               <p className="feedback-error px-3 py-2 text-sm">{errors.root.message}</p>
@@ -107,9 +108,10 @@ export default function AddIdea() {
               </div>
               <Input id="title" placeholder="Give your idea a title (optional)" maxLength={TITLE_MAX_LENGTH} {...register('title')} />
             </div>
-            <div className="add-idea-details space-y-1.5">
-              <Label>Details</Label>
+            <div className="space-y-1.5">
+              <Label id="idea-details-label">Details</Label>
               <RichEditor
+                labelledBy="idea-details-label"
                 className="add-idea-editor"
                 content={details}
                 onChange={(html) => { setDetails(html); if (detailsError) setDetailsError(''); }}
@@ -122,12 +124,12 @@ export default function AddIdea() {
             </div>
           </form>
         </CardContent>
-        <CardFooter className="gap-3">
-          <Button type="submit" form="idea-form" disabled={isSubmitting}>
-            {isSubmitting ? <><Loader /> Saving</> : 'Save idea'}
-          </Button>
+        <CardFooter className="flex-wrap justify-end gap-2">
           <Button asChild variant="ghost">
             <Link to="/ideas">Cancel</Link>
+          </Button>
+          <Button type="submit" form="idea-form" disabled={isSubmitting}>
+            {isSubmitting ? <><Loader /> Saving</> : 'Save idea'}
           </Button>
         </CardFooter>
       </Card>

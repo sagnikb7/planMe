@@ -1,67 +1,12 @@
-# Data Models
+# Data models
 
-## User
-```
-Collection: users
-```
-| Field | Type | Notes |
-|---|---|---|
-| `_id` | ObjectId | |
-| `name` | String | required |
-| `email` | String | required, unique, lowercase |
-| `password` | String\|null | bcrypt hash (BCRYPT_ROUNDS=12); null for Google-only accounts |
-| `googleId` | String (optional) | Google profile ID; sparse unique index; absent for local accounts |
-| `authProvider` | `'local'`\|`'google'` | default `'local'` |
-| `resetPasswordTokenHash` | String\|null | SHA-256 of raw token |
-| `resetPasswordExpiresAt` | Date\|null | 2hr TTL |
-| `createdAt` / `updatedAt` | Date | auto (timestamps) |
+| Record | Persisted data | Source |
+| --- | --- | --- |
+| User | Normalized unique email, display name, optional password hash and Google identity, reset token hash and expiry, timestamps | [User model](../../server/src/models/user.model.ts) |
+| Idea | Owner, title, HTML details, tags, stage, pin, manual sort order, timestamps | [Idea model](../../server/src/models/idea.model.ts) |
+| User session | Owner, raw Express session ID, device and IP, pending flag, TTL expiry | [UserSession model](../../server/src/models/user-session.model.ts) |
+| Express session | Passport or pending user data and cookie state through connect-mongo | [Express app](../../server/src/app.ts) |
 
-Sanitized response strips: `password`, `googleId`, `resetPasswordTokenHash`, `resetPasswordExpiresAt`. Adds `hasPassword: boolean`.
+Session APIs expose the opaque UserSession record ID. Password and reset token hashes stay outside the API response. The client renders stored idea HTML through sanitization.
 
----
-
-## Idea
-```
-Collection: ideas
-```
-| Field | Type | Notes |
-|---|---|---|
-| `_id` | ObjectId | |
-| `title` | String | default `''`, max 200 |
-| `details` | String | required, HTML (rich editor), max 50 000 |
-| `tags` | String[] | default `[]`, max 3 per idea, max 10 unique workspace-wide |
-| `status` | `'draft'`\|`'archived'` | default `'draft'` |
-| `sortOrder` | Number | default 0, used for manual sort |
-| `user` | ObjectId → User | required |
-| `createdAt` / `updatedAt` | Date | auto |
-
-Tag format: `/^[a-z0-9][a-z0-9-]*[a-z0-9]$/` (lowercase, no leading/trailing hyphen, 2–32 chars).
-
----
-
-## UserSession
-```
-Collection: usersessions
-TTL index: expiresAt (MongoDB auto-delete)
-```
-| Field | Type | Notes |
-|---|---|---|
-| `_id` | ObjectId | opaque ID returned to clients |
-| `userId` | ObjectId → User | index |
-| `sessionId` | String | express-session ID, unique |
-| `ip` | String | raw IP at login time |
-| `userAgent` | String | raw UA string |
-| `device` | String | parsed UA (e.g. "Chrome on macOS") |
-| `isPending` | Boolean | index; true = session limit hit, not yet resolved |
-| `expiresAt` | Date | SESSION_MAX_AGE_MS = 7 days |
-| `createdAt` / `updatedAt` | Date | auto |
-
----
-
-## Offline (IndexedDB — Dexie)
-Database: `planme-offline` (client only)
-
-| Store | Indexes | Notes |
-|---|---|---|
-| `ideas` | `_id, syncStatus, status, updatedAt` | Mirror of server ideas; `syncStatus: 'synced'|'pending-*'` |
-| `pendingQueue` | `++id, type, ideaId, createdAt` | Op types: `pending-create`, `pending-update`, `pending-archive`, `pending-delete` |
+IndexedDB stores idea mirrors and pending writes in [Dexie](../../client/src/lib/db.js). See [offline sync](../flows/offline-sync.md) for reconciliation rules.

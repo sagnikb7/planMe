@@ -108,7 +108,7 @@ describe('deleteBySessionId', () => {
 describe('promoteToActive', () => {
   it('delegates to repository', async () => {
     vi.mocked(userSessionRepository.promoteToActive).mockResolvedValue(undefined as never);
-    await sessionService.promoteToActive('sid');
-    expect(userSessionRepository.promoteToActive).toHaveBeenCalledWith('sid');
+    await sessionService.promoteToActive('pending-id', 'active-id');
+    expect(userSessionRepository.promoteToActive).toHaveBeenCalledWith('pending-id', 'active-id');
   });
 });

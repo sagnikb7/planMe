@@ -1,64 +1,13 @@
-# Architecture Overview
+# Architecture
 
-## Type
-Full-stack monorepo — single Render web service in prod (server serves compiled React client as static).
+planMe is a pnpm workspace with a React/Vite client and a TypeScript/Express server. MongoDB stores account and idea data, plus Express sessions through connect-mongo. Dexie and a service worker support the client’s offline behavior.
 
-## Stack
-| Layer | Tech |
-|---|---|
-| Runtime | Node 22 |
-| Server | Express + TypeScript (strict) |
-| Client | React + Vite + Tailwind (JSX) |
-| DB | MongoDB via Mongoose |
-| Auth | Passport.js (local strategy) + express-session |
-| Session store | connect-mongo (MongoDB) |
-| Offline | Dexie (IndexedDB) + custom sync engine |
-| Logging | Pino + pino-http |
-| Validation | Zod (server schemas only) |
-| Package manager | pnpm workspaces |
+| Mode | Client | API |
+| --- | --- | --- |
+| Development | Vite on 5173 proxies `/api` | Express on 5001 through `tsx watch` |
+| Bundled local or Docker | Compiled SPA served by Express with `SERVE_CLIENT=true` | Same origin |
+| Production | Compiled SPA served by Express | Same origin behind HTTPS, with secure cookies |
 
-## Monorepo Layout
-```
-planMe/
-├── client/          React app (port 5173 dev)
-├── server/          Express API (port 5001 dev)
-│   └── src/
-│       ├── app.ts           createApp() factory
-│       ├── index.ts         entrypoint
-│       ├── constants.ts     single source of truth
-│       ├── config/          env, database, passport
-│       ├── models/          Mongoose schemas
-│       ├── repositories/    all DB queries
-│       ├── schemas/         Zod validation
-│       ├── services/        business logic
-│       ├── routes/          thin handlers
-│       ├── middleware/      auth, validate
-│       └── utils/           logger, email, geo, password-policy, user-agent
-├── .env             (gitignored)
-└── pnpm-workspace.yaml
-```
+The Express app installs JSON parsers, sessions, and Passport before routing. Routes apply authorization and validation, then call services and repositories. Unknown routes under `/api` return a JSON 404 before the SPA fallback.
 
-## Request Lifecycle (server)
-```
-Request
-  → rate limiter (auth routes only)
-  → session (express-session + MongoStore)
-  → passport.session()
-  → middleware: ensureAuthenticated | ensureAuthOrPending | ensurePending
-  → validate(zodSchema)
-  → route handler
-  → service
-  → repository
-  → MongoDB
-```
-
-## Prod vs Dev
-| | Dev | Prod |
-|---|---|---|
-| Client serving | Vite dev server (5173) | Express static (`client/dist/`) |
-| CORS | Enabled (CLIENT_ORIGIN) | Disabled (same origin) |
-| Cookies | secure: false | secure: true, trust proxy: 1 |
-| SMTP | Returns resetUrl in response | Sends email via Brevo |
-| Server boot | `tsx watch` | `node -r tsx/cjs` |
-
-→ See [stack.md](stack.md) · [data-models.md](data-models.md)
+Read the [server code map](../modules/server.md), [client code map](../modules/client.md), and [data models](data-models.md) for implementation details.

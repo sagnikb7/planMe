@@ -51,10 +51,10 @@ export class UserSessionRepository {
     await UserSessionModel.deleteMany({ userId });
   }
 
-  async promoteToActive(sessionId: string): Promise<void> {
+  async promoteToActive(pendingSessionId: string, activeSessionId: string): Promise<void> {
     await UserSessionModel.updateOne(
-      { sessionId },
-      { $set: { isPending: false, expiresAt: new Date(Date.now() + SESSION_MAX_AGE_MS) } }
+      { sessionId: pendingSessionId, isPending: true },
+      { $set: { sessionId: activeSessionId, isPending: false, expiresAt: new Date(Date.now() + SESSION_MAX_AGE_MS) } }
     );
   }
 }

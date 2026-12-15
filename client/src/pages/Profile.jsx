@@ -110,18 +110,20 @@ export default function Profile() {
 
   return (
     <div className="mx-auto max-w-lg space-y-6">
+      <h1 className="workspace-title">Profile</h1>
       {/* Identity card */}
-      <div className="surface-card p-8 text-center">
+      <div className="surface-card p-4 text-center sm:p-8">
         <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[var(--ds-color-surface-strong)] text-xl font-semibold text-[var(--ds-color-text)] ring-2 ring-[var(--ds-color-glow-ring)]">
           {initials}
         </div>
         <div className="flex items-center justify-center gap-2">
           {editingName ? (
-            <div className="flex flex-col items-center gap-1">
-              <div className="flex items-center gap-1">
+            <div className="flex w-full min-w-0 flex-col items-center gap-1">
+              <div className="flex w-full max-w-72 items-center gap-1">
                 <input
                   ref={nameInputRef}
-                  className="tag-picker-create-input text-center text-sm font-semibold"
+                  className="tag-picker-create-input min-w-0 flex-1 text-center text-base font-semibold sm:text-sm"
+                  aria-label="Display name"
                   value={nameInput}
                   onChange={(e) => { setNameInput(e.target.value); setNameError(''); }}
                   onKeyDown={onNameKeyDown}
@@ -162,7 +164,7 @@ export default function Profile() {
             </>
           )}
         </div>
-        <p className="mt-1 text-sm text-[var(--ds-color-text-muted)]">{user?.email}</p>
+        <p className="mt-1 break-all text-sm text-[var(--ds-color-text-muted)]">{user?.email}</p>
         <span className="mt-3 inline-block rounded-full bg-[var(--ds-color-surface-strong)] px-3 py-1 text-xs text-[var(--ds-color-text-soft)]">
           Member since {joined}
         </span>

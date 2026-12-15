@@ -3,6 +3,7 @@ import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
 import request from 'supertest';
 import session from 'express-session';
 import mongoose from 'mongoose';
+import MongoStore from 'connect-mongo';
 
 import { createApp } from '../../src/app';
 import { disconnectFromDatabase } from '../../src/config/database';
@@ -74,6 +75,39 @@ describe('GET /api/health', () => {
 });
 
 // ─── Auth ─────────────────────────────────────────────────────────────────────
+
+describe('Mongo-backed sessions', () => {
+  it('keeps an authenticated session across app instances', async () => {
+    const store = MongoStore.create({ mongoUrl: TEST_MONGO_URI, dbName: TEST_DB_NAME });
+    const config = {
+      mongoUri: TEST_MONGO_URI,
+      cookieSecret: 'test-cookie-secret',
+      sessionStore: store,
+      enableHttpLogs: false,
+    };
+
+    try {
+      const app = createApp(config);
+      const credentials = { email: 'mongo-session@example.test', password: 'Password1!' };
+      const registration = await request(app).post('/api/auth/register').send({
+        name: 'Stored Session',
+        ...credentials,
+      });
+      expect(registration.status).toBe(201);
+
+      const login = await request(app).post('/api/auth/login').send(credentials);
+      expect(login.status).toBe(200);
+      const [cookie] = login.get('set-cookie') ?? [];
+      expect(cookie).toBeDefined();
+
+      const profile = await request(createApp(config)).get('/api/auth/me').set('Cookie', cookie.split(';')[0]);
+      expect(profile.status).toBe(200);
+      expect(profile.body.user.email).toBe(credentials.email);
+    } finally {
+      await store.close();
+    }
+  });
+});
 
 describe('POST /api/auth/register — duplicate email', () => {
   it('returns 409 when email is already registered', async () => {

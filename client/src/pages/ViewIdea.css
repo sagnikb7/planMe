@@ -1,3 +1,7 @@
+.idea-view-card {
+  border-color: color-mix(in srgb, var(--ds-color-border) 60%, transparent);
+}
+
 .idea-view-title {
   font-size: 1.375rem;
   font-weight: 600;

@@ -38,7 +38,7 @@ export class IdeaRepository {
     return IdeaModel.findOneAndUpdate(
       { _id: id, user: userId },
       data,
-      { new: true }
+      { returnDocument: 'after' }
     ).lean() as Promise<IIdea | null>;
   }
 
@@ -48,7 +48,7 @@ export class IdeaRepository {
     return IdeaModel.findOneAndUpdate(
       { _id: id, user: userId },
       update,
-      { new: true }
+      { returnDocument: 'after' }
     ).lean() as Promise<IIdea | null>;
   }
 
@@ -60,7 +60,7 @@ export class IdeaRepository {
     return IdeaModel.findOneAndUpdate(
       { _id: id, user: userId },
       { pinned },
-      { new: true }
+      { returnDocument: 'after' }
     ).lean() as Promise<IIdea | null>;
   }
 
@@ -93,6 +93,7 @@ export class IdeaRepository {
     await IdeaModel.updateMany(
       { user: userId, tags: oldTag },
       [{ $set: { tags: { $map: { input: '$tags', as: 't', in: { $cond: [{ $eq: ['$$t', oldTag] }, newTag, '$$t'] } } } } }],
+      { updatePipeline: true },
     );
   }
 }

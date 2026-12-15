@@ -139,6 +139,17 @@ export default function ViewIdea() {
     ? new Date(idea.createdAt).toLocaleDateString('en', { month: 'long', day: 'numeric', year: 'numeric' })
     : null;
 
+  const details = idea?.details;
+  const detailsHtml = useMemo(() => {
+    if (!details) return '';
+    const body = DOMPurify.sanitize(details, { RETURN_DOM: true });
+    for (const link of body.querySelectorAll('a[href]')) {
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+    }
+    return body.innerHTML;
+  }, [details]);
+
   const words = useMemo(() => wordCount(idea?.details), [idea?.details]);
   const readTime = words > 50 ? `~${Math.ceil(words / 200)} min read` : null;
 
@@ -214,7 +225,7 @@ export default function ViewIdea() {
       )}
 
       {idea && (
-        <div className="surface-card p-4 sm:p-8">
+        <div className="surface-card idea-view-card p-4 sm:p-8">
           <h1 className={idea.title ? 'idea-view-title' : 'idea-view-title text-[var(--ds-color-text-soft)] italic'}>
             {idea.title || 'Untitled'}
           </h1>
@@ -246,7 +257,7 @@ export default function ViewIdea() {
             <div
               ref={contentRef}
               className="idea-content"
-              dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(idea.details) }}
+              dangerouslySetInnerHTML={{ __html: detailsHtml }}
               onClick={handleCheckboxClick}
             />
           ) : (

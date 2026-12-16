@@ -666,7 +666,7 @@ export default function MyIdeas() {
                 onClick={() => setShowArchived((v) => !v)}
                 aria-pressed={showArchived}
                 className={cn(
-                  'inline-flex min-h-11 items-center gap-1.5 px-2 text-xs shrink-0 transition-colors',
+                  'ideas-archive-toggle inline-flex min-h-11 items-center gap-1.5 px-2 text-xs shrink-0 transition-colors',
                   showArchived
                     ? 'text-[var(--ds-color-text-muted)]'
                     : 'text-[var(--ds-color-text-soft)] hover:text-[var(--ds-color-text-muted)]'

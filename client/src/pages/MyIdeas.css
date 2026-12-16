@@ -43,12 +43,42 @@
 }
 
 @media (max-width: 39.999rem) {
+  .ideas-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .ideas-search {
+    grid-area: 1 / 1 / 2 / -1;
+    margin-inline-end: calc(2.75rem + 0.5rem);
+  }
+
+  .ideas-control-group[aria-label="Sort ideas"] {
+    grid-area: 2 / 1;
+    min-width: 0;
+  }
+
+  .ideas-control-group[aria-label="Sort ideas"] > button {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .ideas-control-group[aria-label="Idea layout"] {
+    grid-area: 2 / 2;
+  }
+
+  .ideas-archive-toggle {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
   .ideas-control-group[aria-label="Sort ideas"] > button:not([aria-label]) {
     padding-inline: 0.25rem;
     font-size: 0.6875rem;
   }
 
   .ideas-create {
+    grid-area: 1 / 2;
     width: 2.75rem;
     justify-content: center;
     padding-inline: 0;

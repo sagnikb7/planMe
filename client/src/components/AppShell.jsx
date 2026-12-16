@@ -70,7 +70,7 @@ function NavItem({ to, icon: Icon, label, mobile = false }) {
       end={to === '/ideas'}
       className={({ isActive }) => cn(
         mobile
-          ? 'flex min-w-0 flex-1 flex-col items-center gap-1 whitespace-nowrap rounded-[var(--ds-radius-sm)] px-1 py-2 text-[12px] font-medium transition-[color,background-color] duration-150'
+          ? 'flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-1 whitespace-nowrap rounded-[var(--ds-radius-sm)] px-1 py-1 text-[12px] leading-4 font-medium transition-[color,background-color] duration-150'
           : 'flex min-h-11 items-center gap-2.5 rounded-[var(--ds-radius-sm)] px-3 py-2 text-sm transition-colors duration-150 md:max-lg:flex-col md:max-lg:justify-center md:max-lg:gap-1 md:max-lg:px-1 md:max-lg:text-xs',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ds-color-glow)]',
         isActive
@@ -270,7 +270,7 @@ export function AppShell() {
       )}
 
       {/* Mobile bottom nav */}
-      <nav aria-label="Workspace" className={cn('nav-shell fixed inset-x-3 z-20 rounded-[var(--ds-radius-lg)] px-2 pt-2 md:hidden', navHidden && 'nav-hidden')}>
+      <nav aria-label="Workspace" className={cn('nav-shell fixed inset-x-0 z-20 md:hidden', navHidden && 'nav-hidden')}>
         <div className="flex items-center gap-1">
           {navItems.map((item) => <NavItem key={item.to} {...item} mobile />)}
         </div>

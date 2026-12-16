@@ -189,14 +189,12 @@
 }
 
 .nav-shell {
-  background: var(--ds-nav-bg);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  backdrop-filter: blur(20px) saturate(1.4);
-  -webkit-backdrop-filter: blur(20px) saturate(1.4);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55);
-  /* Float above iOS home indicator */
-  bottom: calc(var(--ds-space-3) + env(safe-area-inset-bottom, 0px));
-  padding-bottom: calc(var(--ds-space-2) + env(safe-area-inset-bottom, 0px));
+  background: var(--ds-color-bg);
+  border-top: 1px solid var(--ds-color-border);
+  bottom: 0;
+  padding: var(--ds-space-1) max(var(--ds-space-2), env(safe-area-inset-right, 0px))
+    max(var(--ds-space-1), env(safe-area-inset-bottom, 0px))
+    max(var(--ds-space-2), env(safe-area-inset-left, 0px));
   /* Auto-hide on scroll */
   transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -206,9 +204,8 @@
 }
 
 [data-theme="light"] .nav-shell {
-  background: rgba(253, 246, 227, 0.97);
-  border: 1px solid rgba(101, 123, 131, 0.12);
-  box-shadow: 0 4px 20px rgba(7, 54, 66, 0.07);
+  background: var(--ds-color-bg);
+  border-color: var(--ds-color-border);
 }
 
 /* ─── Surfaces ───────────────────────────────────────────────── */

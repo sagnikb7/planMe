@@ -8,8 +8,7 @@
 
 [functions]
   node_bundler = "esbuild"
-  external_node_modules = ["geoip-lite", "pino", "pino-pretty", "mongoose", "mongodb", "connect-mongo"]
-  included_files = ["server/dist/**"]
+  external_node_modules = ["geoip-lite"]
 
 # Proxy all API requests to the Express serverless function on the same origin
 # (keeps session cookies first-party and avoids CORS issues)

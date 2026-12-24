@@ -403,7 +403,7 @@
     border-color: var(--ds-color-border);
   }
   [data-theme="light"] .idea-card:hover {
-    background: #ffffff;
+    background: var(--ds-color-surface);
     border-color: var(--ds-color-border-strong);
     box-shadow: var(--ds-shadow-sm);
   }

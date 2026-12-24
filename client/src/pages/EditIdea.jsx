@@ -138,16 +138,18 @@ export default function EditIdea() {
             {errors.root && (
               <p className="feedback-error px-3 py-2 text-sm">{errors.root.message}</p>
             )}
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between">
-                <Label htmlFor="title">Title</Label>
-                <span className="text-xs text-[var(--ds-color-text-soft)]">{titleValue.length}/{TITLE_MAX_LENGTH}</span>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <Label htmlFor="title">Title</Label>
+                  <span className="text-xs text-[var(--ds-color-text-soft)]">{titleValue.length}/{TITLE_MAX_LENGTH}</span>
+                </div>
+                <Input id="title" disabled={loading} maxLength={TITLE_MAX_LENGTH} {...register('title')} />
               </div>
-              <Input id="title" disabled={loading} maxLength={TITLE_MAX_LENGTH} {...register('title')} />
-            </div>
-            <div className="space-y-1.5">
-              <Label>Stage</Label>
-              <StatusSelect value={status} onChange={setStatus} disabled={loading} />
+              <div className="space-y-1.5">
+                <Label>Stage</Label>
+                <StatusSelect value={status} onChange={setStatus} disabled={loading} />
+              </div>
             </div>
             {/* Tiptap re-mounts when the idea loads so content pre-fills correctly */}
             <div className="space-y-1.5">

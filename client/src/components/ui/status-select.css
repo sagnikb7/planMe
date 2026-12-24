@@ -4,10 +4,14 @@
   border-radius: var(--ds-radius-sm);
   border: 1px solid var(--ds-color-border-strong);
   width: fit-content;
+  height: var(--ds-size-control-md);
 }
 
 .status-select-btn {
-  padding: 0.3rem 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.85rem;
   font-size: 0.75rem;
   font-weight: 500;
   background: transparent;

@@ -272,7 +272,10 @@
 
 .idea-card .idea-preview-rich {
   -webkit-line-clamp: 5;
+  max-height: calc(5 * 1.55em + 0.5em);
   overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(5 * 1.55em), transparent calc(5 * 1.55em + 0.5em));
+  mask-image: linear-gradient(to bottom, #000 calc(5 * 1.55em), transparent calc(5 * 1.55em + 0.5em));
 }
 
 .idea-card .idea-title-row {
@@ -468,7 +471,10 @@
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
+  max-height: calc(3 * 1.55em + 0.5em);
   overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(3 * 1.55em), transparent calc(3 * 1.55em + 0.5em));
+  mask-image: linear-gradient(to bottom, #000 calc(3 * 1.55em), transparent calc(3 * 1.55em + 0.5em));
   pointer-events: none;
   user-select: none;
   overflow-wrap: anywhere;
@@ -530,13 +536,16 @@
 
 .idea-preview-rich li[data-type="taskItem"] {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.4rem;
   margin: 0;
 }
 
 .idea-preview-rich li[data-type="taskItem"] > label {
   flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  padding-top: 0.25em;
   pointer-events: none;
 }
 

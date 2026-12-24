@@ -274,7 +274,7 @@ function IdeaBody({ idea, filterTag, setFilterTag, onDelete, onArchive, onRestor
     );
   }
 
-  // List row: ⋮ on the right in the meta row
+  // List row: ⋮ at the top right (matching card view), tags below
   return (
     <div className={cn('idea-row-body', !isLocal && 'cursor-pointer')} onClick={handleBodyClick}>
       {menuDropdown}
@@ -282,20 +282,24 @@ function IdeaBody({ idea, filterTag, setFilterTag, onDelete, onArchive, onRestor
         {idea.pinned && <Pin className="h-3 w-3 shrink-0 text-[var(--ds-color-glow)]" aria-label="Pinned" />}
         <h3 className={cn('idea-title', !idea.title && 'text-[var(--ds-color-text-soft)] italic')}>{titleEl}</h3>
         {badges}
+        <div className="idea-card-actions">
+          {menuBtn}
+        </div>
       </div>
       <div className="idea-preview-rich" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(idea.details) }} />
-      <div className="idea-meta">
-        <div className="idea-meta-left">
-          <div className="idea-tags">
-            {(idea.tags || []).map((tag) => (
-              <button key={tag} className="tag-chip" onClick={() => setFilterTag(filterTag === tag ? '' : tag)}>
-                {tag}
-              </button>
-            ))}
+      {(idea.tags || []).length > 0 && (
+        <div className="idea-meta">
+          <div className="idea-meta-left">
+            <div className="idea-tags">
+              {idea.tags.map((tag) => (
+                <button key={tag} className="tag-chip" onClick={() => setFilterTag(filterTag === tag ? '' : tag)}>
+                  {tag}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
-        {menuBtn}
-      </div>
+      )}
     </div>
   );
 }

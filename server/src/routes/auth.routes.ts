@@ -143,7 +143,9 @@ router.get('/me', (req, res) => {
 
 router.post('/forgot-password', forgotPasswordLimiter, validate(forgotPasswordSchema), async (req, res) => {
   try {
-    const baseUrl = `${req.protocol}://${req.get('host')}`;
+    const baseUrl = env.isProd && process.env.CLIENT_ORIGIN
+      ? process.env.CLIENT_ORIGIN.replace(/\/$/, '')
+      : `${req.protocol}://${req.get('host')}`;
     const result = await authService.forgotPassword(req.body.email, baseUrl);
     if (result.resetUrl) {
       return res.json({ ...GENERIC_RESET_RESPONSE, resetUrl: result.resetUrl });

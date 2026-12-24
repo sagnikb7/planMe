@@ -21,6 +21,7 @@
   --ds-color-accent-fg: #111111;
   --ds-color-accent-soft: rgba(255, 255, 255, 0.05);
   --ds-color-danger: #e05555;
+  --ds-color-danger-fg: #111111;
   --ds-color-danger-soft: rgba(224, 85, 85, 0.12);
   --ds-color-success: #5aab80;
   --ds-color-success-soft: rgba(90, 171, 128, 0.12);
@@ -325,32 +326,33 @@
 [data-theme="light"] {
   color-scheme: light;
 
-  /* Solarized light — warm yellow-cream base, blue-grey text */
-  --ds-color-bg: #fdf6e3;
-  --ds-color-bg-elevated: #eee8d5;
-  --ds-color-surface: #fdf6e3;
-  --ds-color-surface-strong: #e8e0cc;
+  /* Solarized light — warm cream canvas with lifted ivory-white surfaces */
+  --ds-color-bg: #f3ecda;
+  --ds-color-bg-elevated: #ece4cf;
+  --ds-color-surface: #fffdf7;
+  --ds-color-surface-strong: #eee7d3;
   --ds-color-text: #073642;
   --ds-color-text-muted: #586e75;
   --ds-color-text-soft: #586e75;
-  --ds-color-border: rgba(101, 123, 131, 0.13);
-  --ds-color-border-strong: rgba(101, 123, 131, 0.22);
+  --ds-color-border: rgba(101, 123, 131, 0.18);
+  --ds-color-border-strong: rgba(101, 123, 131, 0.28);
   --ds-color-accent: #073642;
   --ds-color-accent-hover: #0d4a5e;
   --ds-color-accent-fg: #fdf6e3;
   --ds-color-accent-soft: rgba(7, 54, 66, 0.06);
   --ds-color-danger: #cb4b16;
+  --ds-color-danger-fg: #ffffff;
   --ds-color-danger-soft: rgba(203, 75, 22, 0.10);
   --ds-color-success: #2a7a4f;
   --ds-color-success-soft: rgba(42, 122, 79, 0.10);
 
-  /* Amber accent — unchanged, pops well on solarized bg */
-  --ds-color-glow: #c06000;
-  --ds-color-glow-soft: rgba(192, 96, 0, 0.08);
-  --ds-color-glow-medium: rgba(192, 96, 0, 0.16);
-  --ds-color-glow-ring: rgba(192, 96, 0, 0.30);
-  --ds-color-glow-shadow: rgba(192, 96, 0, 0.12);
-  --ds-color-glow-fg: #111111;
+  /* Amber accent — deepened for AA contrast on ivory/cream surfaces and spark CTAs */
+  --ds-color-glow: #a84d06;
+  --ds-color-glow-soft: rgba(168, 77, 6, 0.08);
+  --ds-color-glow-medium: rgba(168, 77, 6, 0.16);
+  --ds-color-glow-ring: rgba(168, 77, 6, 0.30);
+  --ds-color-glow-shadow: rgba(168, 77, 6, 0.18);
+  --ds-color-glow-fg: #fffdf7;
 
   --ds-shadow-sm: 0 1px 3px rgba(7, 54, 66, 0.08);
   --ds-shadow-md: 0 4px 12px rgba(7, 54, 66, 0.10);
@@ -367,7 +369,12 @@
     var(--ds-color-bg);
 }
 
+[data-theme="light"] .surface-card,
+[data-theme="light"] .surface-panel {
+  box-shadow: 0 1px 2px rgba(7, 54, 66, 0.05), 0 4px 12px rgba(7, 54, 66, 0.03);
+}
+
 [data-theme="light"] .surface-glass {
-  background: rgba(253, 246, 227, 0.82);
-  border: 1px solid rgba(101, 123, 131, 0.12);
+  background: rgba(255, 253, 247, 0.72);
+  border: 1px solid rgba(101, 123, 131, 0.16);
 }

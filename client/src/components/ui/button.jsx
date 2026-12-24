@@ -14,7 +14,7 @@ const buttonVariants = cva(
         spark:
           'bg-[var(--ds-color-glow)] text-[var(--ds-color-glow-fg)] shadow-[0_0_18px_var(--ds-color-glow-shadow)] hover:opacity-90 hover:shadow-[0_0_26px_var(--ds-color-glow-shadow)]',
         destructive:
-          'bg-[var(--ds-color-danger)] text-white hover:opacity-90',
+          'bg-[var(--ds-color-danger)] text-[var(--ds-color-danger-fg)] hover:opacity-90',
         outline:
           'border border-[var(--ds-color-border-strong)] bg-transparent text-[var(--ds-color-text)] hover:bg-[var(--ds-color-accent-soft)]',
         ghost:

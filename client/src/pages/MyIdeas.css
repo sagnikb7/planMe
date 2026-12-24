@@ -252,7 +252,7 @@
   border: 1px solid color-mix(in srgb, var(--ds-color-border) 60%, transparent);
   border-radius: var(--ds-radius-md);
   padding: 1.125rem 1.125rem 0.75rem;
-  transition: background-color 0.15s, border-color 0.15s;
+  transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s;
   animation: ds-fade-up 0.22s ease-out both;
   display: flex;
   flex-direction: column;
@@ -402,6 +402,16 @@
     background: var(--ds-color-surface-strong);
     border-color: var(--ds-color-border);
   }
+  [data-theme="light"] .idea-card:hover {
+    background: #ffffff;
+    border-color: var(--ds-color-border-strong);
+    box-shadow: var(--ds-shadow-sm);
+  }
+}
+
+[data-theme="light"] .idea-card {
+  border-color: var(--ds-color-border);
+  box-shadow: 0 1px 2px rgba(7, 54, 66, 0.05), 0 4px 10px rgba(7, 54, 66, 0.03);
 }
 
 .idea-row:focus-within { background: var(--ds-color-accent-soft); }
